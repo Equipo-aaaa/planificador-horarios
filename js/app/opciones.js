@@ -1,5 +1,6 @@
 // DI-07 · Barra de opciones (#opciones): botón Generar, pestañas Opción 1, 2, 3,
 // resumen del puntaje y avisos de choques y de materias sin secciones.
+// DI-09 agrega Copiar NRC y Guardar imagen, y reemplazarActual() para la edición manual.
 //
 // Igual que los módulos de los demás, se "monta" en un contenedor y no guarda el
 // estado de la app: avisa con callbacks y la integración (app.js) decide qué hacer.
@@ -21,18 +22,30 @@ function crear(etiqueta, clase, texto) {
  *   - alElegir(opcion, indice):  se llama al mostrar un resultado y al cambiar de
  *                                pestaña, para que la integración dibuje la opción
  *                                en la cuadrícula.
- * @returns {{ mostrar, limpiar, permitirGenerar, marcarDesactualizado, mostrarError, mostrarAviso, opcionActual }}
+ *   - alCopiar(opcion, indice):  (opcional) Copiar NRC. Devuelve una Promise; si se
+ *                                cumple, el enlace dice "Copiado" un momento.
+ *   - alExportar(opcion, indice): (opcional) Guardar imagen. Igual que alCopiar.
+ *   Si no se pasa alCopiar o alExportar, su enlace no aparece (así la demo no cambia).
+ * @returns {{ mostrar, reemplazarActual, limpiar, permitirGenerar, marcarDesactualizado, mostrarError, mostrarAviso, opcionActual }}
  */
-export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = () => {} } = {}) {
+export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = () => {}, alCopiar = null, alExportar = null } = {}) {
   // Estructura fija. Lo que depende de los datos se llena con textContent más abajo,
   // nunca con innerHTML, para que un nombre de materia raro no rompa la página.
   contenedor.classList.add('opciones');
   contenedor.innerHTML = `
     <div class="opciones__barra">
       <div class="segmentado opciones__pestanas" role="group" aria-label="Opciones de horario" data-ref="pestanas"></div>
-      <button class="boton opciones__generar" type="button" data-ref="generar" disabled>
-        <i class="bi bi-arrow-repeat" aria-hidden="true"></i>Generar
-      </button>
+      <div class="opciones__acciones">
+        <button class="enlace" type="button" data-ref="copiar" disabled>
+          <i class="bi bi-copy" aria-hidden="true"></i><span>Copiar NRC</span>
+        </button>
+        <button class="enlace" type="button" data-ref="exportar" disabled>
+          <i class="bi bi-image" aria-hidden="true"></i><span>Guardar imagen</span>
+        </button>
+        <button class="boton opciones__generar" type="button" data-ref="generar" disabled>
+          <i class="bi bi-arrow-repeat" aria-hidden="true"></i>Generar
+        </button>
+      </div>
     </div>
     <div class="opciones__metricas" data-ref="metricas" hidden></div>
     <p class="opciones__vacio" data-ref="vacio">Agrega tus materias, ordénalas y presiona <b>Generar</b>.</p>
@@ -67,8 +80,53 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
   let nombres = new Map();
   let materiasGeneradas = [];
   let indice = 0;
+  // Pestañas cuya opción cambió el estudiante arrastrando una ficha (llevan un lápiz).
+  let editadas = new Set();
 
   botonGenerar.addEventListener('click', () => alGenerar());
+
+  // Copiar NRC y Guardar imagen: el trabajo lo hace la integración (con las funciones
+  // de Daniel); aquí solo se llama al callback y se muestra cómo salió.
+  conectarAccion(ref('copiar'), alCopiar, 'Copiado', 'No se pudieron copiar los NRC');
+  conectarAccion(ref('exportar'), alExportar, 'Imagen guardada', 'No se pudo guardar la imagen');
+
+  function conectarAccion(boton, accion, textoHecho, textoError) {
+    if (!accion) {
+      boton.hidden = true;
+      return;
+    }
+    const etiqueta = boton.querySelector('span');
+    const original = etiqueta.textContent;
+    let temporizador = null;
+    boton.addEventListener('click', async () => {
+      const opcion = opcionActual();
+      if (!opcion) return;
+      boton.disabled = true; // evita dos clics seguidos mientras trabaja
+      try {
+        await accion(opcion, indice);
+        ponerAviso('aviso-error', null);
+        etiqueta.textContent = textoHecho;
+        boton.classList.add('hecho');
+        clearTimeout(temporizador);
+        temporizador = setTimeout(() => {
+          etiqueta.textContent = original;
+          boton.classList.remove('hecho');
+        }, 1600);
+      } catch (error) {
+        console.error(error);
+        ponerAviso('aviso-error', `${textoError}: ${error.message}`);
+      } finally {
+        boton.disabled = opcionActual() === null;
+      }
+    });
+  }
+
+  // Copiar e imagen solo tienen sentido con una opción a la vista.
+  function actualizarAcciones() {
+    const hay = opcionActual() !== null;
+    ref('copiar').disabled = !hay;
+    ref('exportar').disabled = !hay;
+  }
 
   // Un solo listener para las tres pestañas: se ve en qué botón cayó el clic
   // (delegación de eventos), así no hay que volver a conectarlas al redibujar.
@@ -102,6 +160,12 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
       punto.setAttribute('aria-hidden', 'true');
       boton.append(punto, `Opción ${i + 1}`);
       boton.title = choca ? 'Tiene choques' : 'Sin choques';
+      if (editadas.has(i)) {
+        const lapiz = crear('i', 'bi bi-pencil opciones__editada');
+        lapiz.setAttribute('aria-hidden', 'true');
+        boton.append(lapiz);
+        boton.title += ' · editada a mano';
+      }
       return boton;
     });
     ref('pestanas').replaceChildren(...botones);
@@ -122,6 +186,7 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
     for (const boton of ref('pestanas').children) {
       boton.setAttribute('aria-pressed', String(Number(boton.dataset.indice) === indice));
     }
+    actualizarAcciones();
     alElegir(opcion, indice);
   }
 
@@ -139,6 +204,7 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
    */
   function mostrar(nuevo, materias, inicial = 0) {
     resultado = nuevo;
+    editadas = new Set();
     ponerAviso('aviso-error', null);
     ponerAviso('aviso-info', null);
     materiasGeneradas = materias;
@@ -164,6 +230,7 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
       ref('vacio').hidden = true;
       ponerAviso('aviso-choques', null);
       ponerAviso('aviso-sin-horario', null);
+      actualizarAcciones();
       alElegir(null, -1);
       return;
     }
@@ -172,10 +239,29 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
     dibujarOpcion();
   }
 
+  /**
+   * (DI-09) Cambia la opción de la pestaña a la vista por la que devolvió
+   * editarOpcion, y redibuja puntaje, avisos y cuadrícula (vía alElegir). Las otras
+   * pestañas no cambian. No se reordenan: el estudiante eligió esta a propósito.
+   */
+  function reemplazarActual(opcion) {
+    if (!resultado || !resultado.opciones[indice]) return;
+    // Se copia la lista en lugar de modificarla, porque es la misma que tiene
+    // app.js en estado.generado.resultado.
+    const nuevas = [...resultado.opciones];
+    nuevas[indice] = opcion;
+    resultado = { ...resultado, opciones: nuevas };
+    editadas.add(indice);
+    dibujarPestanas();
+    dibujarOpcion();
+  }
+
   // Vuelve al estado inicial (por ejemplo, al quitar todas las materias).
   function limpiar() {
     resultado = null;
     indice = 0;
+    editadas = new Set();
+    actualizarAcciones();
     ref('pestanas').replaceChildren();
     ref('metricas').hidden = true;
     ref('vacio').hidden = false;
@@ -210,10 +296,10 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
     ponerAviso('aviso-info', texto);
   }
 
-  // La opción a la vista, o null. La usarán copiar NRC y el guardado.
+  // La opción a la vista, o null. La usan copiar NRC, la edición y el guardado.
   function opcionActual() {
     return resultado?.opciones[indice] ?? null;
   }
 
-  return { mostrar, limpiar, permitirGenerar, marcarDesactualizado, mostrarError, mostrarAviso, opcionActual };
+  return { mostrar, reemplazarActual, limpiar, permitirGenerar, marcarDesactualizado, mostrarError, mostrarAviso, opcionActual };
 }
