@@ -146,9 +146,15 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
     indice = Math.min(Math.max(inicial, 0), Math.max(nuevo.opciones.length - 1, 0));
     marcarDesactualizado(false);
 
-    const { nodos, combinaciones, ms } = nuevo.estadisticas;
-    ref('estadisticas').textContent =
-      `Backtracking: ${nodos} nodos visitados · ${combinaciones} horarios completos evaluados · ${ms.toFixed(1)} ms`;
+    // Una opción restaurada del guardado (DI-08) no trae estadísticas: no se corrió
+    // ninguna búsqueda al abrir la página.
+    if (nuevo.estadisticas) {
+      const { nodos, combinaciones, ms } = nuevo.estadisticas;
+      ref('estadisticas').textContent =
+        `Backtracking: ${nodos} nodos visitados · ${combinaciones} horarios completos evaluados · ${ms.toFixed(1)} ms`;
+    } else {
+      ref('estadisticas').textContent = '';
+    }
     ponerAviso('aviso-sin-opciones', avisoSinOpciones(nuevo.sinOpciones, nombres));
 
     if (nuevo.opciones.length === 0) {

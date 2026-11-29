@@ -210,9 +210,10 @@ La página guarda el avance en `localStorage` con la llave `"horarios:v1"`, para
   "version": 1,
   "materias": [ /* Materia: la oferta de las materias agregadas */ ],
   "descargada": "2026-11-12T08:00:00.000Z",
+  "fuente": "siiau",
   "preferencias": { /* Preferencias */ },
   "opcionActual": { /* Opcion, o null */ }
 }
 ```
 
-Se guarda la oferta de las materias agregadas para que la página funcione al recargar aunque SIIAU no responda. Si al leerlo `version` no es `1` o el JSON está dañado, se ignora y se empieza de cero.
+Se guarda la oferta de las materias agregadas para que la página funcione al recargar aunque SIIAU no responda. `fuente` es la de la `RespuestaOferta` de donde salieron (`"siiau"` o `"respaldo"`), para que el indicador de la barra superior siga diciendo de dónde vino la oferta; si falta, se trata como `null`. `opcionActual` es la opción de la pestaña a la vista: al restaurar se muestra sola en una pestaña y Generar vuelve a dar las tres. Si al leerlo `version` no es `1` o el JSON está dañado, se ignora y se empieza de cero.
