@@ -137,6 +137,7 @@ async function iniciar() {
 
     campos.maximo.max = String(oferta.length);
     textoEstado.textContent = `Oferta del ciclo ${datos.ciclo}: ${oferta.length} materias (respaldo).`;
+    $("estado-fuente-texto").textContent = `Respaldo, ciclo ${datos.ciclo}`;
     botonMedir.disabled = false;
   } catch (error) {
     mostrarError(`No se pudo preparar la página: ${error.message}`);
