@@ -7,14 +7,17 @@
 // DI-07 conecta: panel de entrada → listas de prioridad → Generar → pestañas y
 // cuadrícula. Al cambiar de ciclo, recarga las materias agregadas para ese ciclo.
 // DI-08 guarda el avance en el navegador en cada cambio y lo restaura al abrir.
-// Quedan para después: la edición manual, copiar NRC y exportar imagen (DI-09).
-import { TURNOS, construirProblema, crearOpcion } from '../nucleo/index.js';
+// DI-09 conecta la edición manual (soltar una ficha en la cuadrícula), copiar NRC y
+// guardar la cuadrícula como imagen.
+import { TURNOS, construirProblema, crearOpcion, editarOpcion } from '../nucleo/index.js';
 import { montarPanelEntrada } from '../entrada/panel.js';
 import { buscarMaterias } from '../entrada/oferta.js';
+import { copiarNRC, exportarImagen } from '../entrada/exportar.js';
 import { montarListasPrioridad } from '../vista/listas.js';
 import { montarCuadricula } from '../vista/cuadricula.js';
 import { textoDescarga } from '../vista/formato.js';
 import { montarOpciones } from './opciones.js';
+import { nombreLegible } from './avisos.js';
 import { generarOpciones } from './generar.js';
 import { guardarAvance, leerAvance, borrarAvance, opcionVigente } from './guardado.js';
 
@@ -39,11 +42,13 @@ const opciones = montarOpciones(document.getElementById('opciones'), {
     else cuadricula.limpiar();
     guardar(); // la pestaña elegida es la "última opción" que se restaura
   },
+  alCopiar: (opcion) => copiarNRC(opcion, estado.generado.materias),
+  alExportar: (opcion, indice) =>
+    exportarImagen(document.getElementById('cuadricula'), `horario-${estado.preferencias.ciclo ?? 'cucei'}-opcion-${indice + 1}`),
 });
 
 const cuadricula = montarCuadricula(document.getElementById('cuadricula'), {
-  // DI-09 conecta aquí la edición manual (editarOpcion del núcleo).
-  alEditar: () => {},
+  alEditar: editar,
 });
 
 const listas = montarListasPrioridad(document.getElementById('listas-prioridad'), {
@@ -160,6 +165,45 @@ function generar() {
     console.error(error);
     opciones.mostrarError(`No se pudieron generar las opciones: ${error.message}`);
   }
+}
+
+// Edición manual: el estudiante soltó en la cuadrícula la ficha `nrc` de la materia
+// `clave`. editarOpcion (núcleo) cambia esa sección en la opción a la vista y la
+// vuelve a evaluar; reemplazarActual la pinta con su puntaje y la cuadrícula se
+// redibuja por alElegir (que además guarda).
+//
+// Se usa el Problema con que se generaron las opciones, no uno nuevo: la opción a la
+// vista se armó con él, y sus rangos son los que explican su puntaje.
+function editar(clave, nrc) {
+  const opcion = opciones.opcionActual();
+  if (!estado.generado || !opcion) {
+    opciones.mostrarAviso('Primero presiona Generar; después puedes arrastrar fichas a la cuadrícula para cambiar secciones.');
+    return;
+  }
+  try {
+    opciones.reemplazarActual(editarOpcion(opcion, clave, nrc, estado.generado.problema));
+    opciones.mostrarAviso(null);
+  } catch (error) {
+    // editarOpcion lanza un error si la sección no se puede usar. Se explica en
+    // palabras del estudiante en lugar del mensaje técnico.
+    opciones.mostrarAviso(motivoNoEditable(clave, nrc, opcion) ?? `No se pudo cambiar la sección: ${error.message}`);
+  }
+}
+
+// Por qué una ficha no se puede soltar en la opción a la vista, o null si no se sabe.
+function motivoNoEditable(clave, nrc, opcion) {
+  const nombre = nombreLegible(estado.materias.find((m) => m.clave === clave)?.nombre ?? clave);
+  if (!opcion.secciones.some((s) => s.clave === clave)) {
+    return `${nombre} no estaba en tus materias cuando generaste. Presiona Generar para incluirla.`;
+  }
+  const preferencia = estado.preferencias.materias.find((p) => p.clave === clave);
+  if (preferencia?.descartadas.includes(nrc)) {
+    return `La sección ${nrc} de ${nombre} está descartada. Recupérala y presiona Generar para poder usarla.`;
+  }
+  if (preferencia?.fijada && preferencia.fijada !== nrc) {
+    return `${nombre} tiene fijada la sección ${preferencia.fijada}. Quita la fijada y presiona Generar para cambiarla.`;
+  }
+  return `La sección ${nrc} de ${nombre} no estaba entre tus opciones cuando generaste. Presiona Generar para incluirla.`;
 }
 
 // ---------- Ayudantes ----------

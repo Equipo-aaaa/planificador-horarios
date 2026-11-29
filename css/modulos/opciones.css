@@ -10,14 +10,28 @@
   border-bottom: 1px solid var(--linea);
 }
 
-/* Pestañas a la izquierda, Generar a la derecha; en pantallas angostas bajan */
+/* Pestañas a la izquierda; Copiar NRC, Guardar imagen y Generar a la derecha.
+   En pantallas angostas bajan */
 .opciones__barra {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: .75rem 1rem;
 }
-.opciones__generar { margin-left: auto; }
+.opciones__acciones {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1.1rem;
+  font-size: 13px;
+}
+.opciones__acciones .enlace[hidden] { display: none; }
+/* Sin opción a la vista no hay qué copiar: el enlace se ve apagado */
+.opciones__acciones .enlace:disabled { opacity: .45; text-decoration: none; cursor: default; }
+
+/* Lápiz en la pestaña de una opción editada a mano */
+.opciones__editada { font-size: 11px; color: var(--texto-3); }
 
 /* Mientras no hay opciones el grupo de pestañas no ocupa lugar */
 .opciones__pestanas:empty { display: none; }
