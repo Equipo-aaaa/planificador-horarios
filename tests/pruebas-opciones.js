@@ -110,9 +110,9 @@ prueba('avisoSinOpciones en singular, plural y vacío', () => {
   assert.equal(avisoSinOpciones([], nombres), null);
   assert.equal(
     avisoSinOpciones(['IL356'], nombres),
-    'Bases de Datos se quedó sin secciones y no entra en el horario. Recupera alguna de sus fichas descartadas.',
+    'Bases de Datos se quedó sin secciones. Recupera alguna descartada.',
   );
-  assert.match(avisoSinOpciones(['IL356', 'MT201'], nombres), /^Bases de Datos y Ecuaciones Diferenciales se quedaron .* no entran/);
+  assert.match(avisoSinOpciones(['IL356', 'MT201'], nombres), /^Bases de Datos y Ecuaciones Diferenciales se quedaron sin secciones/);
 });
 
 prueba('avisoSinHorario: ninguna, algunas o todas las secciones sin horario', () => {
@@ -123,11 +123,11 @@ prueba('avisoSinHorario: ninguna, algunas o todas las secciones sin horario', ()
   const algunas = structuredClone(oferta.materias);
   algunas.find((m) => m.clave === 'IL357').secciones.forEach((s) => { s.sesiones = []; });
   assert.equal(avisoSinHorario(opcion, algunas),
-    'Sin horario en SIIAU: Redes de Computadoras. No aparece en la cuadrícula ni cuenta para los choques.');
+    'Sin horario en SIIAU: Redes de Computadoras.');
 
   const todas = structuredClone(oferta.materias);
   todas.forEach((m) => m.secciones.forEach((s) => { s.sesiones = []; }));
-  assert.match(avisoSinHorario(opcion, todas), /^Ninguna de estas secciones tiene horario/);
+  assert.match(avisoSinHorario(opcion, todas), /^SIIAU todavía no publica horarios/);
 });
 
 console.log(`\n${pruebas} pruebas pasaron`);

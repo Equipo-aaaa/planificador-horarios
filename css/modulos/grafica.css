@@ -1,7 +1,7 @@
 .grafica {
-  --grafica-borde: var(--color-borde, #d5d9e0);
-  --grafica-texto: var(--color-texto, #1f2933);
-  --grafica-suave: var(--color-texto-suave, #5f6b7a);
+  --grafica-borde: var(--linea-fuerte);
+  --grafica-texto: var(--texto);
+  --grafica-suave: var(--texto-2);
 
   color: var(--grafica-texto);
 }

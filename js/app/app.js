@@ -70,6 +70,7 @@ const panel = montarPanelEntrada(document.getElementById('panel-entrada'), {
   alQuitarMateria: quitarMateria,
   alCambiarTurno: (turno) => {
     estado.preferencias.turno = { ...turno };
+    redibujarListas(); // las fichas fuera del nuevo turno se atenúan
     huboCambios();
   },
 });
@@ -147,7 +148,7 @@ async function cambiarCiclo(ciclo) {
   pintarFuente();
   redibujarListas();
   opciones.mostrarAviso(faltantes.length > 0
-    ? `No se encontraron en este ciclo y se quitaron: ${faltantes.join(', ')}.`
+    ? `No están en este ciclo y se quitaron: ${faltantes.join(', ')}.`
     : null);
   huboCambios();
 }
@@ -177,7 +178,7 @@ function generar() {
 function editar(clave, nrc) {
   const opcion = opciones.opcionActual();
   if (!estado.generado || !opcion) {
-    opciones.mostrarAviso('Primero presiona Generar; después puedes arrastrar fichas a la cuadrícula para cambiar secciones.');
+    opciones.mostrarAviso('Primero genera un horario.');
     return;
   }
   try {
@@ -194,16 +195,16 @@ function editar(clave, nrc) {
 function motivoNoEditable(clave, nrc, opcion) {
   const nombre = nombreLegible(estado.materias.find((m) => m.clave === clave)?.nombre ?? clave);
   if (!opcion.secciones.some((s) => s.clave === clave)) {
-    return `${nombre} no estaba en tus materias cuando generaste. Presiona Generar para incluirla.`;
+    return `${nombre} no estaba cuando generaste. Vuelve a generar.`;
   }
   const preferencia = estado.preferencias.materias.find((p) => p.clave === clave);
   if (preferencia?.descartadas.includes(nrc)) {
-    return `La sección ${nrc} de ${nombre} está descartada. Recupérala y presiona Generar para poder usarla.`;
+    return `La sección ${nrc} está descartada.`;
   }
   if (preferencia?.fijada && preferencia.fijada !== nrc) {
-    return `${nombre} tiene fijada la sección ${preferencia.fijada}. Quita la fijada y presiona Generar para cambiarla.`;
+    return `${nombre} tiene fijada la sección ${preferencia.fijada}.`;
   }
-  return `La sección ${nrc} de ${nombre} no estaba entre tus opciones cuando generaste. Presiona Generar para incluirla.`;
+  return `La sección ${nrc} no estaba cuando generaste. Vuelve a generar.`;
 }
 
 // ---------- Ayudantes ----------
@@ -294,7 +295,7 @@ function restaurarOpcion(guardada) {
   estado.generado = { problema, resultado, materias };
   opciones.mostrar(resultado, materias);
   opciones.marcarDesactualizado(!vigente);
-  opciones.mostrarAviso('Se restauró tu último horario. Presiona Generar para volver a ver las 3 opciones.');
+  opciones.mostrarAviso('Recuperamos tu último horario.');
 }
 
 // Si las listas no pueden dibujar una materia (por ejemplo, un dato raro de SIIAU),
@@ -316,7 +317,7 @@ function pintarFuente() {
   indicador.dataset.fuente = estado.fuente ?? '';
   const cuando = textoDescarga(estado.descargada);
   const origen = estado.fuente === 'siiau' ? 'SIIAU' : estado.fuente === 'respaldo' ? 'Respaldo' : 'Ejemplo';
-  texto.textContent = cuando ? `${origen} · ${cuando}` : origen;
+  texto.textContent = cuando ? `${origen} del ${cuando}` : origen;
 }
 
 // Al cargar: primero el avance guardado y luego el estado del botón Generar. No se

@@ -15,9 +15,9 @@ import { TURNOS } from "../nucleo/index.js";
 // Carreras del filtro. "" = sin filtro. Para agregar otra basta una línea más.
 const CARRERAS = [
   ["", "Todas las carreras"],
-  ["ICOM", "ICOM · Ing. en Computación"],
-  ["INCO", "INCO · Ing. en Comunicaciones y Electrónica"],
-  ["INNI", "INNI · Ing. en Informática"],
+  ["ICOM", "Ing. en Computación (ICOM)"],
+  ["INCO", "Ing. en Comunicaciones y Electrónica (INCO)"],
+  ["INNI", "Ing. en Informática (INNI)"],
 ];
 
 // Mismos 8 colores que usa la cuadrícula (--materia-1 a --materia-8), en el
@@ -110,7 +110,7 @@ export function montarPanelEntrada(contenedor, opciones = {}) {
         <div class="panel-entrada__marcas mono">
           <span>7:00</span><span class="panel-entrada__rango" data-ref="rango"></span><span>21:00</span>
         </div>
-        <p class="nota">Una clase fuera de turno no se descarta: cuenta en contra.</p>
+        <p class="nota">Fuera de turno cuenta en contra, no se descarta.</p>
       </section>
     </div>
   `;
@@ -202,7 +202,7 @@ export function montarPanelEntrada(contenedor, opciones = {}) {
       // Falló SIIAU y además no hay respaldo de este ciclo.
       respuestaActual = null;
       dibujarResultados();
-      ponerEstado("No se pudo buscar: SIIAU no respondió y este ciclo no tiene respaldo.");
+      ponerEstado("SIIAU no respondió y este ciclo no tiene respaldo.");
       console.error(error);
     }
   }
@@ -219,7 +219,7 @@ export function montarPanelEntrada(contenedor, opciones = {}) {
     // El respaldo no sabe de qué carrera es cada materia (ver oferta.js).
     const sinFiltro = ref("carrera").value ? " El filtro de carrera no aplica." : "";
     aviso.innerHTML = `<i class="bi bi-cloud-slash" aria-hidden="true"></i>`;
-    aviso.append(`SIIAU no respondió: se usa la oferta guardada (${textoDescarga(respuesta.descargada)}).${sinFiltro}`);
+    aviso.append(`SIIAU no respondió. Usamos la oferta del ${textoDescarga(respuesta.descargada)}.${sinFiltro}`);
   }
 
   function dibujarResultados() {
@@ -286,7 +286,7 @@ export function montarPanelEntrada(contenedor, opciones = {}) {
     const detalle = document.createElement("small");
     detalle.className = "mono";
     const secciones = materia.secciones.length;
-    detalle.textContent = `${materia.clave} · ${secciones} ${secciones === 1 ? "sección" : "secciones"}`;
+    detalle.textContent = `${materia.clave}, ${secciones} ${secciones === 1 ? "sección" : "secciones"}`;
     nombre.append(materia.nombre, detalle);
 
     renglon.append(nombre, boton);

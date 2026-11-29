@@ -29,10 +29,10 @@
   --exito:          #059669;
 
   /* Un color por materia, en el orden en que se agregan */
-  --materia-1: #06B6D4;  --materia-2: #6366F1;
-  --materia-3: #10B981;  --materia-4: #F59E0B;
-  --materia-5: #8B5CF6;  --materia-6: #84CC16;
-  --materia-7: #F97316;  --materia-8: #71717A;
+  --materia-1: #5B8DEF;  --materia-2: #E57A9A;
+  --materia-3: #3FB68B;  --materia-4: #E0A042;
+  --materia-5: #9B7BE0;  --materia-6: #4FB3C9;
+  --materia-7: #D9774E;  --materia-8: #8A8F98;
 
   --sombra: 0 1px 2px rgba(24, 24, 27, .06), 0 8px 24px rgba(24, 24, 27, .06);
 }
@@ -54,10 +54,10 @@
   --conflicto:      #FB7185;
   --exito:          #34D399;
 
-  --materia-1: #22D3EE;  --materia-2: #818CF8;
-  --materia-3: #34D399;  --materia-4: #FBBF24;
-  --materia-5: #A78BFA;  --materia-6: #A3E635;
-  --materia-7: #FB923C;  --materia-8: #A1A1AA;
+  --materia-1: #8AB0FF;  --materia-2: #F4A3BC;
+  --materia-3: #6FD3AD;  --materia-4: #F2C06E;
+  --materia-5: #BBA3F5;  --materia-6: #7FD0E2;
+  --materia-7: #F09E7C;  --materia-8: #B0B5BD;
 
   --sombra: 0 0 0 1px #222227, 0 8px 24px rgba(0, 0, 0, .5);
 }
