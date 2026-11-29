@@ -1,50 +1,88 @@
-.grafica {
-  --grafica-borde: var(--linea-fuerte);
-  --grafica-texto: var(--texto);
-  --grafica-suave: var(--texto-2);
+/* Gráfica de la página de análisis: mismo esquema que el comparador de VisuAlgoritmos
+   (título, pestañas de métrica, escala logarítmica, casillas, gráfica y tabla),
+   con la paleta del planificador para que funcione en los dos temas. */
 
-  color: var(--grafica-texto);
-}
+.grafica { color: var(--texto); }
+.grafica > * + * { margin-top: 1rem; }
+
+.grafica__titulo { margin: 0; font-size: 1.15rem; font-weight: 600; letter-spacing: -.01em; }
+.grafica__subtitulo { margin: .2rem 0 0; color: var(--texto-2); font-size: 13px; }
 
 .grafica__barra {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
-  font-size: 0.875rem;
+  justify-content: space-between;
+  gap: .75rem 1rem;
 }
+.grafica__log { margin: 0; display: flex; align-items: center; gap: .5rem; font-size: 13px; color: var(--texto-2); }
+.grafica__log .form-check-input { margin: 0; }
+.grafica__log .form-check-input:checked { background-color: var(--acento-relleno); border-color: var(--acento-relleno); }
 
-.grafica__aviso {
-  color: var(--grafica-suave);
-  margin: 0;
-}
-
-.grafica__paneles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
-  gap: 1rem;
-}
-
-.grafica__barra[hidden],
-.grafica__paneles[hidden],
-.grafica__aviso[hidden] {
-  display: none;
-}
-
-.grafica__panel {
-  border: 1px solid var(--grafica-borde);
+/* Casillas de las estrategias */
+.grafica__lineas { display: flex; flex-wrap: wrap; gap: .5rem; }
+.grafica__linea {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .4rem .7rem;
+  border: 1px solid var(--linea);
   border-radius: 8px;
-  padding: 0.75rem;
-  min-width: 0;
+  background: var(--fondo);
+  font-size: 13px;
+  cursor: pointer;
+}
+.grafica__linea .form-check-input { margin: 0; }
+.grafica__linea .form-check-input:checked { background-color: var(--acento-relleno); border-color: var(--acento-relleno); }
+.grafica__nombre { font-weight: 500; }
+.grafica__detalle { color: var(--texto-3); font-size: 12px; }
+.grafica__muestra {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  flex: none;
+}
+.grafica__tabla .grafica__muestra { margin-right: .5rem; vertical-align: middle; }
+
+/* Marco de la gráfica */
+.grafica__marco {
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: var(--fondo);
+  padding: 1rem;
+}
+.grafica__lienzo { position: relative; height: 22rem; }
+.grafica__lienzo[hidden], .grafica__aviso[hidden], .grafica__resultados[hidden] { display: none; }
+.grafica__aviso {
+  margin: 0;
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--texto-3);
 }
 
-.grafica__titulo {
-  font-size: 0.95rem;
-  font-weight: 600;
-  margin: 0 0 0.5rem;
+/* Tabla de resultados */
+.grafica__resultados {
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: var(--fondo);
+  padding: 1rem 1rem .5rem;
 }
-
-.grafica__lienzo {
-  position: relative;
-  height: 18rem;
+.grafica__resultados .titulo-seccion { margin-bottom: .5rem; }
+.grafica__tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
+.grafica__tabla th {
+  padding: .4rem .5rem;
+  border-bottom: 1px solid var(--linea);
+  color: var(--texto-3);
+  font-weight: 500;
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
 }
+.grafica__tabla td {
+  padding: .45rem .5rem;
+  border-bottom: 1px solid var(--linea);
+  white-space: nowrap;
+}
+.grafica__tabla tr:last-child td { border-bottom: 0; }
+.grafica__tabla .num { text-align: right; font-variant-numeric: tabular-nums; }

@@ -1,5 +1,33 @@
 export const MAX_COMBINACIONES_EXHAUSTIVA = 1_000_000;
 
+// El reloj del navegador (performance.now) tiene una resolución de unos 0.1 ms: una
+// búsqueda que tarda microsegundos, como la voraz, salía casi siempre en 0 ms. Por eso
+// cada búsqueda se repite sobre el mismo problema hasta acumular al menos
+// MIN_MS_MEDICION y se divide el tiempo total entre las repeticiones. La regla es la
+// misma para las tres estrategias; la exhaustiva, que ya tarda más que eso, se corre
+// una sola vez. El tope evita que una búsqueda muy rápida se repita sin fin.
+export const MIN_MS_MEDICION = 5;
+export const MAX_REPETICIONES_MEDICION = 5000;
+
+const relojPorDefecto = () => performance.now();
+
+/**
+ * Corre buscar(problema) hasta acumular minMs (o maxRepeticiones) y devuelve el
+ * resultado de la primera ejecución con su tiempo promedio por ejecución.
+ * Los nodos y combinaciones no cambian entre ejecuciones: son conteos exactos.
+ */
+export function cronometrar(buscar, problema, { reloj = relojPorDefecto, minMs = MIN_MS_MEDICION, maxRepeticiones = MAX_REPETICIONES_MEDICION } = {}) {
+  const inicio = reloj();
+  const resultado = buscar(problema);
+  let veces = 1;
+  while (reloj() - inicio < minMs && veces < maxRepeticiones) {
+    buscar(problema);
+    veces += 1;
+  }
+  const ms = (reloj() - inicio) / veces;
+  return { ...resultado, estadisticas: { ...resultado.estadisticas, ms }, repeticionesReloj: veces };
+}
+
 export function estimarCombinaciones(problema) {
   return problema.materias.reduce((producto, materia) => producto * materia.candidatas.length, 1);
 }
@@ -35,7 +63,9 @@ export async function medirProblemas(config) {
     alProgreso = () => {},
     cancelado = () => false,
     cederTurno = cederTurnoPorDefecto,
+    reloj = relojPorDefecto,
   } = config;
+  const medir = (buscar, problema) => cronometrar(buscar, problema, { reloj });
 
   const enteros = [minMaterias, maxMaterias, repeticiones, maxMateriasExhaustiva];
   if (!enteros.every(Number.isInteger)) throw new Error("Los valores deben ser números enteros");
@@ -74,10 +104,10 @@ export async function medirProblemas(config) {
 
       const problema = generarProblema(materias, oferta, materias * 1000 + repeticion);
 
-      const deBacktracking = buscarBacktracking(problema);
+      const deBacktracking = medir(buscarBacktracking, problema);
       mediciones.push(aMedicion("backtracking", materias, deBacktracking));
 
-      const deVoraz = buscarVoraz(problema);
+      const deVoraz = medir(buscarVoraz, problema);
       mediciones.push(aMedicion("voraz", materias, deVoraz));
 
       const grupo = vorazPorMaterias.get(materias) ?? { materias, problemas: 0, optimas: 0 };
@@ -91,7 +121,7 @@ export async function medirProblemas(config) {
 
       const cabe = materias <= maxMateriasExhaustiva && estimarCombinaciones(problema) <= maxCombinaciones;
       if (cabe) {
-        mediciones.push(aMedicion("exhaustiva", materias, buscarExhaustiva(problema)));
+        mediciones.push(aMedicion("exhaustiva", materias, medir(buscarExhaustiva, problema)));
       } else {
         omitidasExhaustiva += 1;
       }

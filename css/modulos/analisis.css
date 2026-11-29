@@ -1,0 +1,66 @@
+/* Página de análisis: misma barra y columnas que la página principal, con los
+   controles a la izquierda y la gráfica al centro, como el comparador de VisuAlgoritmos. */
+
+.app-analisis { grid-template-columns: var(--ancho-entrada) minmax(0, 1fr); }
+
+.campos-medicion {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .75rem;
+}
+.etiqueta-campo {
+  display: block;
+  margin-bottom: .3rem;
+  color: var(--texto-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.acciones-medicion {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+.acciones-medicion .boton { flex: 1; justify-content: center; }
+.acciones-medicion [hidden] { display: none; }
+
+/* Barra de progreso con el acento */
+.progreso {
+  margin-top: .75rem;
+  height: 18px;
+  border-radius: 6px;
+  background: var(--superficie-2);
+  overflow: hidden;
+}
+.progreso[hidden] { display: none; }
+.progreso__barra {
+  height: 100%;
+  background: var(--acento-relleno);
+  color: var(--sobre-acento);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+  transition: width .2s;
+}
+
+.aviso-error-analisis { color: var(--conflicto); }
+.aviso-error-analisis[hidden] { display: none; }
+
+/* Resultados de la voraz */
+.tarjeta-voraz {
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  background: var(--fondo);
+  padding: 1rem 1rem .5rem;
+}
+.tarjeta-voraz[hidden] { display: none; }
+.tarjeta-voraz .nota { margin: 0 0 .5rem; }
+.voraz-resumen { margin: 0 0 .25rem; font-size: 14px; }
+
+/* Celular: controles arriba y gráfica abajo, sin panel deslizable */
+@media (max-width: 991.98px) {
+  .app-analisis { grid-template-columns: minmax(0, 1fr); }
+  .columna-controles { border-bottom: 1px solid var(--linea); }
+  .app-analisis .columna-centro { border-left: 0 !important; }
+}
