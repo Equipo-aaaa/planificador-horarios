@@ -5,9 +5,10 @@
 // (contrato-modulos.md, "Integración"); este archivo decide qué hacer con cada aviso.
 //
 // DI-07 conecta: panel de entrada → listas de prioridad → Generar → pestañas y
-// cuadrícula. Al cambiar de ciclo, recarga las materias agregadas para ese ciclo. Quedan para después: guardar el avance (DI-08) y la edición manual,
-// copiar NRC y exportar imagen (DI-09).
-import { TURNOS } from '../nucleo/index.js';
+// cuadrícula. Al cambiar de ciclo, recarga las materias agregadas para ese ciclo.
+// DI-08 guarda el avance en el navegador en cada cambio y lo restaura al abrir.
+// Quedan para después: la edición manual, copiar NRC y exportar imagen (DI-09).
+import { TURNOS, construirProblema, crearOpcion } from '../nucleo/index.js';
 import { montarPanelEntrada } from '../entrada/panel.js';
 import { buscarMaterias } from '../entrada/oferta.js';
 import { montarListasPrioridad } from '../vista/listas.js';
@@ -15,6 +16,7 @@ import { montarCuadricula } from '../vista/cuadricula.js';
 import { textoDescarga } from '../vista/formato.js';
 import { montarOpciones } from './opciones.js';
 import { generarOpciones } from './generar.js';
+import { guardarAvance, leerAvance, borrarAvance, opcionVigente } from './guardado.js';
 
 // ---------- Estado ----------
 // Las formas son las de modelo-datos.md. `generado` guarda con qué materias se
@@ -35,6 +37,7 @@ const opciones = montarOpciones(document.getElementById('opciones'), {
   alElegir: (opcion) => {
     if (opcion) cuadricula.mostrar(opcion, estado.generado.materias);
     else cuadricula.limpiar();
+    guardar(); // la pestaña elegida es la "última opción" que se restaura
   },
 });
 
@@ -168,9 +171,86 @@ function preferenciaInicial(materia) {
 }
 
 // El contrato pide NO regenerar solo: se avisa que las opciones quedaron viejas.
+// Todo cambio del estudiante pasa por aquí, así que aquí también se guarda.
 function huboCambios() {
   opciones.permitirGenerar(estado.materias.length > 0);
   opciones.marcarDesactualizado(estado.generado !== null);
+  guardar();
+}
+
+// ---------- Guardar y restaurar (DI-08) ----------
+
+// Mientras se restaura, los módulos avisan cosas (por ejemplo, alElegir al mostrar
+// la opción guardada). No se guarda hasta terminar, para no escribir un estado a medias.
+let restaurando = false;
+
+function guardar() {
+  if (restaurando) return;
+  guardarAvance({
+    materias: estado.materias,
+    descargada: estado.descargada,
+    fuente: estado.fuente,
+    preferencias: estado.preferencias,
+    opcionActual: opciones.opcionActual(),
+  });
+}
+
+// Al abrir la página: si hay un avance guardado, se pinta en cada módulo.
+// Solo se guarda la opción a la vista (no las tres), así que se muestra en una sola
+// pestaña; Generar vuelve a dar las tres.
+function restaurar() {
+  const avance = leerAvance();
+  if (!avance) {
+    borrarAvance(); // si había algo dañado, que no se vuelva a leer en cada carga
+    return;
+  }
+  restaurando = true;
+  try {
+    estado.materias = avance.materias;
+    estado.descargada = avance.descargada;
+    estado.fuente = avance.fuente;
+    estado.preferencias = avance.preferencias;
+
+    panel.establecer({
+      ciclo: estado.preferencias.ciclo,
+      materias: estado.materias,
+      turno: estado.preferencias.turno,
+    });
+    redibujarListas();
+    if (estado.fuente) pintarFuente();
+
+    if (avance.opcionActual) restaurarOpcion(avance.opcionActual);
+  } catch (error) {
+    // Si algo del guardado rompe un módulo, se empieza de cero en vez de dejar la
+    // página a medias.
+    console.error(error);
+    borrarAvance();
+    location.reload();
+  } finally {
+    restaurando = false;
+  }
+}
+
+function restaurarOpcion(guardada) {
+  // El problema se arma con las preferencias de ahora: es el que usará la edición
+  // manual si el estudiante arrastra una ficha sin volver a generar.
+  const problema = construirProblema(estado.materias, estado.preferencias);
+  const materias = [...estado.materias];
+  let opcion = guardada;
+  let vigente = false;
+  if (opcionVigente(guardada, problema)) {
+    // Se vuelve a evaluar con el turno y los rangos de ahora. Si el puntaje cambió,
+    // el estudiante cambió algo después de generar y conviene avisarle.
+    const nrcPorClave = new Map(guardada.secciones.map((s) => [s.clave, s.nrc]));
+    const seleccion = problema.materias.map((m) => m.candidatas.find((c) => c.nrc === nrcPorClave.get(m.clave)));
+    opcion = crearOpcion(seleccion, problema.turno);
+    vigente = JSON.stringify(opcion.puntaje) === JSON.stringify(guardada.puntaje);
+  }
+  const resultado = { opciones: [opcion], sinOpciones: problema.sinOpciones, estadisticas: null };
+  estado.generado = { problema, resultado, materias };
+  opciones.mostrar(resultado, materias);
+  opciones.marcarDesactualizado(!vigente);
+  opciones.mostrarAviso('Se restauró tu último horario. Presiona Generar para volver a ver las 3 opciones.');
 }
 
 // Si las listas no pueden dibujar una materia (por ejemplo, un dato raro de SIIAU),
@@ -195,4 +275,7 @@ function pintarFuente() {
   texto.textContent = cuando ? `${origen} · ${cuando}` : origen;
 }
 
-huboCambios();
+// Al cargar: primero el avance guardado y luego el estado del botón Generar. No se
+// llama a huboCambios() porque marcaría como viejas las opciones recién restauradas.
+restaurar();
+opciones.permitirGenerar(estado.materias.length > 0);
