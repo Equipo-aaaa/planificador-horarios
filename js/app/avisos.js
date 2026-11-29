@@ -101,8 +101,7 @@ export function avisoSinOpciones(sinOpciones, nombres) {
   if (sinOpciones.length === 0) return null;
   const lista = listaNombres(sinOpciones.map((c) => nombreLegible(nombres.get(c) ?? c)));
   const verbo = sinOpciones.length === 1 ? 'se quedó' : 'se quedaron';
-  return `${lista} ${verbo} sin secciones y no ${sinOpciones.length === 1 ? 'entra' : 'entran'} en el horario. ` +
-    'Recupera alguna de sus fichas descartadas.';
+  return `${lista} ${verbo} sin secciones. Recupera alguna descartada.`;
 }
 
 // Aviso de las materias cuya sección elegida no tiene horario en SIIAU (sin
@@ -121,8 +120,7 @@ export function avisoSinHorario(opcion, materias) {
     .map(({ clave }) => nombreLegible(porClave.get(clave).nombre));
   if (sinHorario.length === 0) return null;
   if (sinHorario.length === opcion.secciones.length) {
-    return 'Ninguna de estas secciones tiene horario en SIIAU todavía, así que no hay nada que dibujar. ' +
-      'Si el ciclo es nuevo, SIIAU aún no publica sus horarios: prueba con un ciclo anterior.';
+    return 'SIIAU todavía no publica horarios para estas secciones. Prueba con otro ciclo.';
   }
-  return `Sin horario en SIIAU: ${listaNombres(sinHorario)}. No aparece en la cuadrícula ni cuenta para los choques.`;
+  return `Sin horario en SIIAU: ${listaNombres(sinHorario)}.`;
 }

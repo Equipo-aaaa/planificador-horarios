@@ -1,6 +1,23 @@
 import { crearFicha } from "./ficha.js";
 import { descartar, recuperar, alternarFijada } from "./cambios.js";
 import { GRUPO_FICHAS } from "./arrastre.js";
+import { minutosFueraDeTurno } from "../nucleo/index.js";
+import { duracion } from "./formato.js";
+
+// Mismo número de colores que la cuadrícula: la pestaña de la materia i lleva el
+// color del bloque de esa materia en el horario.
+const NUM_COLORES = 8;
+
+// Nombre corto para la pestaña: las materias de SIIAU vienen en mayúsculas y largas.
+function nombreCorto(nombre) {
+  const menores = new Set(["de", "del", "la", "las", "los", "y", "e", "en", "a"]);
+  const legible = nombre
+    .toLowerCase()
+    .split(/\s+/)
+    .map((p, i) => (i > 0 && menores.has(p) ? p : p.charAt(0).toUpperCase() + p.slice(1)))
+    .join(" ");
+  return legible.length > 20 ? `${legible.slice(0, 18).trimEnd()}…` : legible;
+}
 
 function crear(etiqueta, clase, texto) {
   const elemento = document.createElement(etiqueta);
@@ -28,6 +45,9 @@ export function montarListasPrioridad(contenedor, opciones) {
     descargada: opciones.descargada,
   };
   let ordenables = [];
+  // Materia cuya lista se ve. Hay una pestaña por materia para que la columna no se
+  // vuelva una lista enorme; se recuerda al redibujar (por ejemplo, al fijar).
+  let activa = null;
 
   function crearBoton(accion, icono, texto, clave, nrc, { visible = false, presionado } = {}) {
     const boton = crear("button", "lista__boton");
@@ -59,8 +79,19 @@ export function montarListasPrioridad(contenedor, opciones) {
       clave: materia.clave,
       nombreMateria: materia.nombre,
       estado: fijada ? "fijada" : "normal",
-      descargada: actual.descargada,
+      // La hora de descarga ya está en la barra superior; repetirla en cada ficha
+      // de la lista le añadía una o dos líneas.
     });
+
+    // Fuera del turno elegido: se atenúa en vez de esconderla, porque si lo del turno
+    // se llena, el estudiante todavía puede necesitarla. El cálculo es el del núcleo.
+    const turno = actual.preferencias.turno;
+    const fuera = turno ? minutosFueraDeTurno(seccion, turno) : 0;
+    if (fuera > 0) {
+      item.classList.add("lista__item--fuera");
+      const etiqueta = crear("div", "ficha__fuera", `Fuera de turno: ${duracion(fuera)}`);
+      ficha.append(etiqueta);
+    }
 
     const acciones = crear("div", "lista__acciones");
     acciones.append(
@@ -116,14 +147,21 @@ export function montarListasPrioridad(contenedor, opciones) {
     contenedor.replaceChildren();
 
     const materiaPorClave = new Map(actual.materias.map((m) => [m.clave, m]));
+    const claves = actual.preferencias.materias.map((p) => p.clave);
+    if (!claves.includes(activa)) activa = claves[0] ?? null;
 
-    for (const preferencia of actual.preferencias.materias) {
+    if (claves.length > 1) contenedor.append(crearPestanas(materiaPorClave));
+
+    for (const [indice, preferencia] of actual.preferencias.materias.entries()) {
       const materia = materiaPorClave.get(preferencia.clave);
       if (!materia) {
         throw new Error(`Las preferencias incluyen ${preferencia.clave}, pero esa materia no está en la oferta`);
       }
 
-      const lista = crear("section", "lista");
+      const lista = crear("section", `lista lista--c${indice % NUM_COLORES}`);
+      lista.id = `lista-${preferencia.clave}`;
+      // Las otras listas siguen existiendo (ocultas) para no perder sus ordenables.
+      lista.hidden = preferencia.clave !== activa;
       const encabezado = crear("header", "lista__encabezado");
       encabezado.append(crear("h3", "lista__titulo", materia.nombre));
       encabezado.append(crear("span", "lista__clave", materia.clave));
@@ -156,6 +194,10 @@ export function montarListasPrioridad(contenedor, opciones) {
         draggable: ".lista__item",
         dataIdAttr: "data-nrc",
         scroll: true,
+        // Con el arrastre nativo, Sortable deja el scroll al navegador, y Chrome no lo
+        // hace dentro de una columna con overflow: al subir una ficha la columna no se
+        // movía. Así Sortable hace su propio scroll cerca de los bordes.
+        forceAutoScrollFallback: true,
         scrollSensitivity: 80,
         scrollSpeed: 18,
         bubbleScroll: true,
@@ -169,7 +211,43 @@ export function montarListasPrioridad(contenedor, opciones) {
     }
   }
 
+  function crearPestanas(materiaPorClave) {
+    const barra = crear("div", "listas__pestanas");
+    barra.setAttribute("role", "tablist");
+    barra.setAttribute("aria-label", "Materias");
+    actual.preferencias.materias.forEach((preferencia, indice) => {
+      const materia = materiaPorClave.get(preferencia.clave);
+      const boton = crear("button", `listas__pestana lista--c${indice % NUM_COLORES}`);
+      boton.type = "button";
+      boton.dataset.materia = preferencia.clave;
+      boton.setAttribute("role", "tab");
+      boton.setAttribute("aria-selected", String(preferencia.clave === activa));
+      boton.setAttribute("aria-controls", `lista-${preferencia.clave}`);
+      boton.title = `${materia.nombre} (${preferencia.orden.length} secciones)`;
+      const punto = crear("span", "listas__punto");
+      punto.setAttribute("aria-hidden", "true");
+      boton.append(punto, nombreCorto(materia.nombre));
+      if (preferencia.fijada) {
+        const pin = crear("i", "bi bi-pin-angle-fill listas__pin");
+        pin.setAttribute("aria-label", "Con sección fijada");
+        boton.append(pin);
+      }
+      barra.append(boton);
+    });
+    return barra;
+  }
+
   contenedor.addEventListener("click", (evento) => {
+    const pestana = evento.target.closest("button[data-materia]");
+    if (pestana && contenedor.contains(pestana)) {
+      activa = pestana.dataset.materia;
+      for (const lista of contenedor.querySelectorAll(".lista")) lista.hidden = lista.id !== `lista-${activa}`;
+      for (const otra of contenedor.querySelectorAll("button[data-materia]")) {
+        otra.setAttribute("aria-selected", String(otra === pestana));
+      }
+      return;
+    }
+
     const boton = evento.target.closest("button[data-accion]");
     if (!boton || !contenedor.contains(boton)) return;
 

@@ -6,7 +6,7 @@
 // estado de la app: avisa con callbacks y la integración (app.js) decide qué hacer.
 // Lo único que recuerda es lo necesario para dibujarse: el último resultado y qué
 // pestaña está elegida.
-import { avisoChoques, avisoSinHorario, avisoSinOpciones, duracion } from './avisos.js';
+import { avisoChoques, avisoSinHorario, avisoSinOpciones, duracion, nombreLegible } from './avisos.js';
 
 function crear(etiqueta, clase, texto) {
   const elemento = document.createElement(etiqueta);
@@ -48,6 +48,7 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
       </div>
     </div>
     <div class="opciones__metricas" data-ref="metricas" hidden></div>
+    <ul class="opciones__secciones" data-ref="secciones" aria-label="Secciones de la opción" hidden></ul>
     <p class="opciones__vacio" data-ref="vacio">Agrega tus materias, ordénalas y presiona <b>Generar</b>.</p>
     <div class="aviso" data-ref="aviso-choques" role="status" hidden>
       <i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span></span>
@@ -66,7 +67,7 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
     </div>
     <p class="aviso opciones__desactualizado" data-ref="desactualizado" hidden>
       <i class="bi bi-info-circle" aria-hidden="true"></i>
-      <span>Cambiaste tus materias o prioridades: presiona Generar para actualizar las opciones.</span>
+      <span>Hubo cambios. Vuelve a generar.</span>
     </p>
     <p class="nota opciones__estadisticas mono" data-ref="estadisticas"></p>
   `;
@@ -164,7 +165,7 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
         const lapiz = crear('i', 'bi bi-pencil opciones__editada');
         lapiz.setAttribute('aria-hidden', 'true');
         boton.append(lapiz);
-        boton.title += ' · editada a mano';
+        boton.title += ' (editada a mano)';
       }
       return boton;
     });
@@ -181,6 +182,7 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
       crearMetrica('Fuera de turno', duracion(p.minutosFuera)),
       crearMetrica('Huecos', duracion(p.huecos)),
     );
+    dibujarSecciones(opcion);
     ponerAviso('aviso-choques', avisoChoques(resultado.opciones, indice, nombres));
     ponerAviso('aviso-sin-horario', avisoSinHorario(opcion, materiasGeneradas));
     for (const boton of ref('pestanas').children) {
@@ -188,6 +190,26 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
     }
     actualizarAcciones();
     alElegir(opcion, indice);
+  }
+
+  // Qué sección quedó de cada materia y con qué profesor, para no tener que buscarlo
+  // en la cuadrícula. Las que chocan van marcadas.
+  function dibujarSecciones(opcion) {
+    const porClave = new Map(materiasGeneradas.map((m) => [m.clave, m]));
+    const enConflicto = new Set(opcion.empalmes.flatMap((e) => [e.claveA, e.claveB]));
+    const lista = ref('secciones');
+    lista.replaceChildren(...opcion.secciones.map(({ clave, nrc }, i) => {
+      const materia = porClave.get(clave);
+      const seccion = materia?.secciones.find((x) => x.nrc === nrc);
+      const fila = crear('li', `opciones__seccion lista--c${i % 8}${enConflicto.has(clave) ? ' opciones__seccion--choca' : ''}`);
+      fila.append(
+        crear('span', 'opciones__seccion-materia', nombreLegible(materia?.nombre ?? clave)),
+        crear('span', 'opciones__seccion-nrc', nrc),
+        crear('span', 'opciones__seccion-profesor', seccion?.profesor || 'Profesor sin asignar'),
+      );
+      return fila;
+    }));
+    lista.hidden = opcion.secciones.length === 0;
   }
 
   function elegir(nuevo) {
@@ -217,7 +239,7 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
     if (nuevo.estadisticas) {
       const { nodos, combinaciones, ms } = nuevo.estadisticas;
       ref('estadisticas').textContent =
-        `Backtracking: ${nodos} nodos visitados · ${combinaciones} horarios completos evaluados · ${ms.toFixed(1)} ms`;
+        `Backtracking: ${nodos} nodos, ${combinaciones} horarios completos, ${ms.toFixed(1)} ms`;
     } else {
       ref('estadisticas').textContent = '';
     }
@@ -227,6 +249,7 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
       // Pasa si todas las materias se quedaron sin secciones: no hay nada que dibujar.
       ref('pestanas').replaceChildren();
       ref('metricas').hidden = true;
+      ref('secciones').hidden = true;
       ref('vacio').hidden = true;
       ponerAviso('aviso-choques', null);
       ponerAviso('aviso-sin-horario', null);
@@ -264,6 +287,7 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
     actualizarAcciones();
     ref('pestanas').replaceChildren();
     ref('metricas').hidden = true;
+    ref('secciones').hidden = true;
     ref('vacio').hidden = false;
     ref('estadisticas').textContent = '';
     ponerAviso('aviso-choques', null);

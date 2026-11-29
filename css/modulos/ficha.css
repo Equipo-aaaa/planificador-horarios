@@ -1,12 +1,12 @@
 /* Estilos de la ficha. */
 
 .ficha {
-  --ficha-fondo: var(--color-superficie, #ffffff);
-  --ficha-borde: var(--color-borde, #d5d9e0);
-  --ficha-texto: var(--color-texto, #1f2933);
-  --ficha-suave: var(--color-texto-suave, #5f6b7a);
-  --ficha-acento: var(--color-acento, #2f6fed);
-  --ficha-peligro: var(--color-peligro, #c62828);
+  --ficha-fondo: var(--superficie);
+  --ficha-borde: var(--linea-fuerte);
+  --ficha-texto: var(--texto);
+  --ficha-suave: var(--texto-2);
+  --ficha-acento: var(--acento);
+  --ficha-peligro: var(--conflicto);
 
   background: var(--ficha-fondo);
   color: var(--ficha-texto);

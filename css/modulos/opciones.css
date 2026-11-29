@@ -81,3 +81,26 @@
 
 .opciones__estadisticas { margin: 0; }
 .opciones__estadisticas:empty { display: none; }
+
+/* Secciones elegidas en la opción: materia, NRC y profesor en una fila cada una */
+.opciones__secciones {
+  list-style: none;
+  margin: .25rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: .3rem 1.25rem;
+  font-size: 12.5px;
+}
+.opciones__seccion {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: .5rem;
+  padding-left: .55rem;
+  border-left: 3px solid var(--color);
+  min-width: 0;
+}
+.opciones__seccion-materia { font-weight: 600; color: var(--texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.opciones__seccion-nrc { font-family: var(--mono); color: var(--texto-2); text-align: right; }
+.opciones__seccion-profesor { grid-column: 1 / -1; color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.opciones__seccion--choca .opciones__seccion-materia::after { content: ' (choca)'; color: var(--conflicto); font-weight: 500; }

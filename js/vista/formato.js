@@ -41,3 +41,11 @@ export function textoDescarga(descargadaISO) {
     minute: "2-digit",
   });
 }
+
+// Minutos como texto corto, igual que en los avisos: 250 → "4 h 10", 45 → "45 min".
+export function duracion(minutos) {
+  const horas = Math.floor(minutos / 60);
+  const resto = minutos % 60;
+  if (horas === 0) return `${resto} min`;
+  return resto === 0 ? `${horas} h` : `${horas} h ${resto}`;
+}

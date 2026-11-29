@@ -1,8 +1,8 @@
 .cuadricula {
-  --cuadricula-borde: var(--color-borde, #d5d9e0);
-  --cuadricula-texto: var(--color-texto, #1f2933);
-  --cuadricula-suave: var(--color-texto-suave, #5f6b7a);
-  --cuadricula-peligro: var(--color-peligro, #c62828);
+  --cuadricula-borde: var(--linea-fuerte);
+  --cuadricula-texto: var(--texto);
+  --cuadricula-suave: var(--texto-2);
+  --cuadricula-peligro: var(--conflicto);
 
   color: var(--cuadricula-texto);
   overflow-x: auto;
@@ -51,14 +51,16 @@
 }
 
 .cuadricula__bloque {
-  --tono: 210;
+  --color: var(--materia-1);
   position: absolute;
   box-sizing: border-box;
   overflow: hidden;
   padding: 0.2rem 0.35rem;
   border-radius: 6px;
-  border-left: 4px solid hsl(var(--tono) 55% 42%);
-  background: hsl(var(--tono) 70% 92%);
+  /* Colores de materia de la paleta (estilos.css), como en el borrador de diseño:
+     borde del color y fondo del mismo color muy diluido. Sirven en los dos temas. */
+  border-left: 4px solid var(--color);
+  background: color-mix(in srgb, var(--color) 14%, var(--superficie));
   font-size: 0.75rem;
   line-height: 1.25;
   display: flex;
@@ -67,6 +69,7 @@
 
 .cuadricula__materia {
   font-weight: 600;
+  color: color-mix(in srgb, var(--color) 55%, var(--texto));
 }
 
 .cuadricula__detalle {
@@ -74,14 +77,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-.cuadricula__bloque--c0 { --tono: 210; }
-.cuadricula__bloque--c1 { --tono: 150; }
-.cuadricula__bloque--c2 { --tono: 30; }
-.cuadricula__bloque--c3 { --tono: 280; }
-.cuadricula__bloque--c4 { --tono: 340; }
-.cuadricula__bloque--c5 { --tono: 180; }
-.cuadricula__bloque--c6 { --tono: 55; }
-.cuadricula__bloque--c7 { --tono: 245; }
+.cuadricula__bloque--c0 { --color: var(--materia-1); }
+.cuadricula__bloque--c1 { --color: var(--materia-2); }
+.cuadricula__bloque--c2 { --color: var(--materia-3); }
+.cuadricula__bloque--c3 { --color: var(--materia-4); }
+.cuadricula__bloque--c4 { --color: var(--materia-5); }
+.cuadricula__bloque--c5 { --color: var(--materia-6); }
+.cuadricula__bloque--c6 { --color: var(--materia-7); }
+.cuadricula__bloque--c7 { --color: var(--materia-8); }
 
 .cuadricula__empalme {
   position: absolute;
@@ -105,7 +108,11 @@
 }
 
 .cuadricula:has(> [data-nrc]) {
-  outline: 2px dashed var(--color-acento, #2f6fed);
+  outline: 2px dashed var(--acento);
   outline-offset: -2px;
-  background-color: rgba(47, 111, 237, 0.04);
+  background-color: color-mix(in srgb, var(--acento) 5%, transparent);
 }
+
+/* Tema oscuro: texto blanco en los bloques para que se lea mejor sobre el fondo de color */
+[data-bs-theme="dark"] .cuadricula__materia { color: #FFFFFF; }
+[data-bs-theme="dark"] .cuadricula__detalle { color: rgba(255, 255, 255, 0.78); }
