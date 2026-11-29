@@ -219,7 +219,9 @@ export function montarPanelEntrada(contenedor, opciones = {}) {
     // El respaldo no sabe de qué carrera es cada materia (ver oferta.js).
     const sinFiltro = ref("carrera").value ? " El filtro de carrera no aplica." : "";
     aviso.innerHTML = `<i class="bi bi-cloud-slash" aria-hidden="true"></i>`;
-    aviso.append(`SIIAU no respondió. Usamos la oferta del ${textoDescarga(respuesta.descargada)}.${sinFiltro}`);
+    // La fecha puede terminar en "p.m.": no se agrega otro punto.
+    const fecha = textoDescarga(respuesta.descargada);
+    aviso.append(`SIIAU no respondió. Usamos la oferta del ${fecha}${fecha.endsWith(".") ? "" : "."}${sinFiltro}`);
   }
 
   function dibujarResultados() {

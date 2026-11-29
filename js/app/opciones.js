@@ -28,7 +28,7 @@ function crear(etiqueta, clase, texto) {
  *   Si no se pasa alCopiar o alExportar, su enlace no aparece (así la demo no cambia).
  * @returns {{ mostrar, reemplazarActual, limpiar, permitirGenerar, marcarDesactualizado, mostrarError, mostrarAviso, opcionActual }}
  */
-export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = () => {}, alCopiar = null, alExportar = null } = {}) {
+export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = () => {}, alCopiar = null, alExportar = null, alAgregar = null } = {}) {
   // Estructura fija. Lo que depende de los datos se llena con textContent más abajo,
   // nunca con innerHTML, para que un nombre de materia raro no rompa la página.
   contenedor.classList.add('opciones');
@@ -36,6 +36,12 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
     <div class="opciones__barra">
       <div class="segmentado opciones__pestanas" role="group" aria-label="Opciones de horario" data-ref="pestanas"></div>
       <div class="opciones__acciones">
+        <button class="enlace opciones__agregar" type="button" data-ref="agregar">
+          <i class="bi bi-plus-lg" aria-hidden="true"></i><span>Materias</span>
+        </button>
+        <button class="enlace opciones__ordenar" type="button" data-ref="ordenar">
+          <i class="bi bi-sort-down" aria-hidden="true"></i><span>Ordenar secciones</span>
+        </button>
         <button class="enlace" type="button" data-ref="copiar" disabled>
           <i class="bi bi-copy" aria-hidden="true"></i><span>Copiar NRC</span>
         </button>
@@ -49,7 +55,7 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
     </div>
     <div class="opciones__metricas" data-ref="metricas" hidden></div>
     <ul class="opciones__secciones" data-ref="secciones" aria-label="Secciones de la opción" hidden></ul>
-    <p class="opciones__vacio" data-ref="vacio">Agrega tus materias, ordénalas y presiona <b>Generar</b>.</p>
+    <p class="opciones__vacio" data-ref="vacio"><button class="enlace" type="button" data-ref="agregar-vacio">Agrega tus materias</button>, ordénalas y presiona <b>Generar</b>.</p>
     <div class="aviso" data-ref="aviso-choques" role="status" hidden>
       <i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span></span>
     </div>
@@ -70,6 +76,13 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
       <span>Hubo cambios. Vuelve a generar.</span>
     </p>
     <p class="nota opciones__estadisticas mono" data-ref="estadisticas"></p>
+    <p class="opciones__pista" data-ref="pista" hidden>
+      <i class="bi bi-hand-index" aria-hidden="true"></i>
+      <span>Arrastra una ficha de tus prioridades a la cuadrícula para cambiar esa sección.</span>
+      <button class="boton-icono opciones__cerrar-pista" type="button" data-ref="cerrar-pista" aria-label="Ocultar pista">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </p>
   `;
 
   const ref = (nombre) => contenedor.querySelector(`[data-ref="${nombre}"]`);
@@ -85,6 +98,32 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
   let editadas = new Set();
 
   botonGenerar.addEventListener('click', () => alGenerar());
+
+  // Celular: las listas de prioridad quedan debajo de la cuadrícula; este enlace
+  // lleva hasta ellas (el CSS lo oculta en escritorio, donde se ven a un lado).
+  ref('ordenar').addEventListener('click', () => {
+    document.querySelector('.columna-prioridades')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // Pista de la edición manual: se muestra con la primera opción y deja de salir
+  // cuando el estudiante la cierra o edita una vez (se recuerda en el navegador).
+  const LLAVE_PISTA = 'horarios:pista-arrastre';
+  ref('cerrar-pista').addEventListener('click', () => ocultarPista());
+  function pistaVista() {
+    try { return localStorage.getItem(LLAVE_PISTA) === 'vista'; } catch { return false; }
+  }
+  function ocultarPista() {
+    ref('pista').hidden = true;
+    try { localStorage.setItem(LLAVE_PISTA, 'vista'); } catch { /* sin almacén: solo se oculta */ }
+  }
+
+  // Abrir el buscador de materias desde la barra. En el celular el buscador vive en
+  // un panel deslizable que solo abría el botón ≡ de la barra superior, y no era
+  // obvio; el enlace "Materias" aparece solo ahí (lo oculta el CSS en escritorio).
+  for (const boton of [ref('agregar'), ref('agregar-vacio')]) {
+    if (alAgregar) boton.addEventListener('click', () => alAgregar());
+    else boton.replaceWith(...(boton.dataset.ref === 'agregar-vacio' ? [boton.textContent] : []));
+  }
 
   // Copiar NRC y Guardar imagen: el trabajo lo hace la integración (con las funciones
   // de Daniel); aquí solo se llama al callback y se muestra cómo salió.
@@ -189,6 +228,7 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
       boton.setAttribute('aria-pressed', String(Number(boton.dataset.indice) === indice));
     }
     actualizarAcciones();
+    ref('pista').hidden = pistaVista();
     alElegir(opcion, indice);
   }
 
@@ -275,6 +315,7 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
     nuevas[indice] = opcion;
     resultado = { ...resultado, opciones: nuevas };
     editadas.add(indice);
+    ocultarPista(); // ya sabe arrastrar
     dibujarPestanas();
     dibujarOpcion();
   }
@@ -285,6 +326,7 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
     indice = 0;
     editadas = new Set();
     actualizarAcciones();
+    ref('pista').hidden = true;
     ref('pestanas').replaceChildren();
     ref('metricas').hidden = true;
     ref('secciones').hidden = true;
@@ -311,7 +353,10 @@ export function montarOpciones(contenedor, { alGenerar = () => {}, alElegir = ()
   // El contrato pide no regenerar solo al cambiar prioridades. Mientras tanto, las
   // opciones a la vista ya no corresponden a lo que eligió el estudiante: se avisa.
   function marcarDesactualizado(desactualizado) {
-    ref('desactualizado').hidden = !desactualizado || resultado === null;
+    const pendiente = desactualizado && resultado !== null;
+    ref('desactualizado').hidden = !pendiente;
+    // Además del aviso, el botón Generar se marca para que se vea dónde hacer clic.
+    botonGenerar.classList.toggle('opciones__generar--pendiente', pendiente);
   }
 
   // Mensaje informativo de la integración (por ejemplo, al cambiar de ciclo).
