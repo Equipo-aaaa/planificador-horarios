@@ -42,6 +42,7 @@ const opciones = montarOpciones(document.getElementById('opciones'), {
     else cuadricula.limpiar();
     guardar(); // la pestaña elegida es la "última opción" que se restaura
   },
+  alAgregar: abrirBuscador,
   alCopiar: (opcion) => copiarNRC(opcion, estado.generado.materias),
   alExportar: (opcion, indice) =>
     exportarImagen(document.getElementById('cuadricula'), `horario-${estado.preferencias.ciclo ?? 'cucei'}-opcion-${indice + 1}`),
@@ -205,6 +206,20 @@ function motivoNoEditable(clave, nrc, opcion) {
     return `${nombre} tiene fijada la sección ${preferencia.fijada}.`;
   }
   return `La sección ${nrc} no estaba cuando generaste. Vuelve a generar.`;
+}
+
+// Lleva al estudiante al buscador de materias. En escritorio está en la columna
+// izquierda y basta con enfocarlo; en el celular hay que abrir su panel deslizable
+// (offcanvas de Bootstrap) y enfocarlo cuando termine de abrirse.
+function abrirBuscador() {
+  const columna = document.getElementById('columnaEntrada');
+  const enfocar = () => columna.querySelector('[data-ref="texto"]')?.focus();
+  if (window.matchMedia('(max-width: 991.98px)').matches && globalThis.bootstrap) {
+    columna.addEventListener('shown.bs.offcanvas', enfocar, { once: true });
+    bootstrap.Offcanvas.getOrCreateInstance(columna).show();
+  } else {
+    enfocar();
+  }
 }
 
 // ---------- Ayudantes ----------

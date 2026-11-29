@@ -426,3 +426,16 @@ body {
   .marca-texto, .estado-fuente, .escudo { display: none; }
   .pestanas-pagina a { padding: .3rem .5rem; }
 }
+
+/* Botón "Listo" al pie del panel deslizable del celular: queda siempre a la vista */
+.entrada-listo {
+  position: sticky;
+  bottom: 0;
+  padding: .75rem 0 1rem;
+  background: var(--fondo);
+  border-top: 1px solid var(--linea);
+}
+.titulo-seccion__accion { margin-left: auto; font-size: 12px; font-weight: 500; }
+/* Al saltar a una sección (Ordenar secciones / Ver horario), que no quede debajo
+   de la barra superior fija */
+.columna-prioridades, #opciones { scroll-margin-top: 4.5rem; }

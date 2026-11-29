@@ -78,6 +78,12 @@
       </div>
       <!-- Daniel: montarPanelEntrada -->
       <div id="panel-entrada" data-vacio="Panel de entrada: ciclo, búsqueda, materias y turno"></div>
+      <!-- Solo en el celular: cerrar el panel al terminar de agregar, sin buscar la X -->
+      <div class="entrada-listo d-lg-none">
+        <button type="button" class="boton w-100" data-bs-dismiss="offcanvas" data-bs-target="#columnaEntrada">
+          Listo, ver mi horario
+        </button>
+      </div>
     </aside>
 
     <!-- Centro: opciones generadas y horario semanal -->
@@ -90,7 +96,10 @@
 
     <!-- Prioridades -->
     <section class="columna columna-prioridades" aria-labelledby="tituloPrioridades">
-      <h2 class="titulo-seccion" id="tituloPrioridades">Prioridades</h2>
+      <h2 class="titulo-seccion" id="tituloPrioridades">Prioridades
+        <!-- Solo en el celular: regresar a la cuadrícula, que queda arriba -->
+        <a class="enlace titulo-seccion__accion d-lg-none" href="#opciones"><i class="bi bi-arrow-up" aria-hidden="true"></i>Ver horario</a>
+      </h2>
       <p class="ayuda">Arrastra para ordenar: arriba va tu favorita.</p>
       <!-- Andrés: montarListasPrioridad -->
       <div id="listas-prioridad" data-vacio="Listas de prioridad: una lista de fichas por materia"></div>

@@ -69,6 +69,9 @@
 
 .opciones__vacio { margin: 0; color: var(--texto-3); font-size: 12.5px; }
 .opciones__vacio[hidden] { display: none; }
+.opciones__vacio .enlace { font-size: inherit; }
+/* El buscador ya está a la vista en escritorio: el enlace solo hace falta en el celular */
+@media (min-width: 992px) { .opciones__agregar { display: none; } }
 
 /* .aviso es rojo (choques). Estos no son errores: piden volver a generar o
    explican por qué la cuadrícula está vacía. */
@@ -104,3 +107,44 @@
 .opciones__seccion-nrc { font-family: var(--mono); color: var(--texto-2); text-align: right; }
 .opciones__seccion-profesor { grid-column: 1 / -1; color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .opciones__seccion--choca .opciones__seccion-materia::after { content: ' (choca)'; color: var(--conflicto); font-weight: 500; }
+
+/* "Ordenar secciones": solo en el celular, donde las listas quedan abajo */
+@media (min-width: 992px) { .opciones__ordenar { display: none; } }
+
+/* Pista de la edición manual */
+.opciones__pista {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0;
+  padding: .45rem .5rem .45rem .75rem;
+  border: 1px dashed var(--linea-fuerte);
+  border-radius: 8px;
+  color: var(--texto-2);
+  font-size: 12.5px;
+}
+.opciones__pista[hidden] { display: none; }
+.opciones__pista span { flex: 1; }
+.opciones__cerrar-pista { width: 26px; height: 26px; font-size: 11px; }
+
+/* Generar con cambios pendientes: punto y un pulso leve alrededor del botón */
+.opciones__generar--pendiente { position: relative; }
+.opciones__generar--pendiente::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--materia-4);
+  border: 2px solid var(--fondo);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .opciones__generar--pendiente { animation: pulso-generar 1.8s ease-out infinite; }
+}
+@keyframes pulso-generar {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acento-relleno) 55%, transparent); }
+  70%  { box-shadow: 0 0 0 8px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}

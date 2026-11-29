@@ -261,3 +261,16 @@
 .ficha__fuera { color: var(--conflicto); }
 .lista .ficha__identificacion { flex-wrap: nowrap; gap: 0.6rem; white-space: nowrap; }
 .lista .ficha__horarios { font-size: 0.78rem; }
+
+/* Ficha fijada: contorno y fondo del color de su materia (antes tomaba el acento) */
+.lista .ficha--fijada {
+  border-color: var(--color);
+  background: color-mix(in srgb, var(--color) 10%, var(--superficie));
+}
+.lista .ficha--fijada .ficha__indicador,
+.listas__pin { color: var(--color); }
+.lista .lista__boton[aria-pressed="true"] {
+  border-color: var(--color);
+  color: var(--color);
+  background: color-mix(in srgb, var(--color) 12%, transparent);
+}
