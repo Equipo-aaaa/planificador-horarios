@@ -29,4 +29,4 @@ Problemas armados con la oferta real (ciclo 202620) y turno matutino: 100 por ta
 | 7 | 12,078× | 1.24 | 4 de 100 |
 | 8 | 18,418× | 5.61 | 6 de 100 |
 
-✔ Con 8 materias el backtracking responde en menos de un segundo: el peor de 100 problemas tardó 5.61 ms.
+Con 8 materias el backtracking responde en menos de un segundo: el peor de 100 problemas tardó 5.61 ms.

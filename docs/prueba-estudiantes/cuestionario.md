@@ -12,11 +12,11 @@ Marca qué tan de acuerdo estás con cada afirmación, donde **1 = Totalmente en
 
 | # | Afirmación | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | :-: | :-: | :-: | :-: | :-: |
-| 1 | Me resultó fácil buscar las materias y configurar mis preferencias (turno, prioridad, fijar y descartar). | ☐ | ☐ | ☐ | ☐ | ☐ |
-| 2 | La cuadrícula del horario y las listas de prioridad se entendieron con claridad. | ☐ | ☐ | ☐ | ☐ | ☐ |
-| 3 | La aplicación me ahorró esfuerzo y tiempo en comparación con armar el horario a mano. | ☐ | ☐ | ☐ | ☐ | ☐ |
-| 4 | Confío en que el horario generado y la lista de NRC copiada no tienen empalmes ni errores. | ☐ | ☐ | ☐ | ☐ | ☐ |
-| 5 | Usaría esta herramienta para armar mi horario real en el próximo registro de CUCEI. | ☐ | ☐ | ☐ | ☐ | ☐ |
+| 1 | Me resultó fácil buscar las materias y configurar mis preferencias (turno, prioridad, fijar y descartar). |  |  |  |  |  |
+| 2 | La cuadrícula del horario y las listas de prioridad se entendieron con claridad. |  |  |  |  |  |
+| 3 | La aplicación me ahorró esfuerzo y tiempo en comparación con armar el horario a mano. |  |  |  |  |  |
+| 4 | Confío en que el horario generado y la lista de NRC copiada no tienen empalmes ni errores. |  |  |  |  |  |
+| 5 | Usaría esta herramienta para armar mi horario real en el próximo registro de CUCEI. |  |  |  |  |  |
 
 ---
 

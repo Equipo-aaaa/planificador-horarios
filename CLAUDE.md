@@ -13,16 +13,16 @@ El núcleo algorítmico es un **backtracking con poda** (ramificación y acotami
 ## Repositorio y calendario
 
 - Repositorio: `Equipo-aaaa/planificador-horarios`, independiente de los proyectos anteriores.
+- Sitio publicado: https://udg-horario.netlify.app/ (generador, análisis y reporte).
 - Tablero: "Planificador" en GitHub Projects, con una issue por tarea del backlog.
 
-El calendario sigue las revisiones del curso: **Checkpoint 1** (semana del 16 al 19 de noviembre de 2026), **Checkpoint 2** (semana del 23 al 26 de noviembre) y **entrega final** (semana del 30 de noviembre al 4 de diciembre). El código queda congelado el **domingo 29 de noviembre**; en el Cierre solo quedan correcciones, la prueba con estudiantes, el README y el deploy final.
+El calendario sigue las revisiones del curso: **Checkpoint 1** (semana del 16 al 19 de noviembre de 2026), **Checkpoint 2** (semana del 23 al 26 de noviembre) y **entrega final** (lunes 30 de noviembre). El Sprint 3 cierra ese mismo día con el código limpio, el reporte, el README y el deploy final.
 
 | Etapa | Fechas | Al cerrar |
 | --- | --- | --- |
 | Sprint 1 | jue 12 al mié 18 nov | Página publicada; SIIAU responde desde Netlify y hay respaldo de la oferta; núcleo terminado; la búsqueda exhaustiva (algoritmo base) da el top 3 de los escenarios; ficha y cuadrícula funcionan con los datos de ejemplo (Checkpoint 1) |
 | Sprint 2 | jue 19 al dom 22 nov | Backtracking con poda y sus mejoras, probado contra la exhaustiva; problemas aleatorios y página de análisis con la gráfica; en la app ya se puede buscar, ordenar y generar (Checkpoint 2) |
-| Sprint 3 | lun 23 al dom 29 nov | Flujo completo en la URL pública: buscar, ordenar fichas, generar, editar, copiar NRC y exportar; estrategia voraz; mediciones de las tres estrategias con la oferta real; prueba con estudiantes diseñada; código limpio y congelado |
-| Cierre | lun 30 nov al jue 3 dic | Prueba con estudiantes, página del reporte, README, deploy final y presentación (entrega final) |
+| Sprint 3 | lun 23 al lun 30 nov | Flujo completo en la URL pública: buscar, ordenar fichas, generar, editar, copiar NRC y exportar; estrategia voraz; mediciones de las tres estrategias con la oferta real; prueba con estudiantes diseñada; código limpio; página del reporte, README, deploy final y presentación (entrega final) |
 
 Las tareas se identifican con las iniciales del responsable y un número: `DI` Diego, `DA` Daniel, `BR` Brayan, `AN` Andrés y `TO` todos (por ejemplo, `BR-02`). Cada quien avanza según la fecha de sus tareas en el backlog; el número del ID no siempre sigue ese orden. El detalle de cada tarea está en `docs/backlog.md`; al ayudar con una tarea, revisa ahí su fecha, su Definition of Done y su "Depende de". Una tarea no se empieza hasta que las de su "Depende de" estén en `main`, o se trabaja con los datos de `ejemplos/` mientras tanto.
 
@@ -61,7 +61,7 @@ Los contratos son acuerdos sobre qué datos se pasan entre partes. Son como el e
 | `docs/modelo-datos.md` | Forma de la oferta, las preferencias, el `Problema`, la `Opcion`, el `ResultadoBusqueda` y lo que se guarda en el navegador |
 | `docs/reglas-horario.md` | Empalme, conflictos, turno, huecos, costo, cómo se comparan opciones, **desempate**, cota optimista, poda y estadísticas |
 | `docs/contrato-modulos.md` | Firma de cada función exportada, API HTTP, contenedores de la página, flujo de integración y demos |
-| `docs/backlog.md` | Las 41 tareas con descripción, responsable, sprint, fecha, dependencias y Definition of Done |
+| `docs/backlog.md` | Las 40 tareas con descripción, responsable, sprint, fecha, dependencias y Definition of Done |
 
 Datos de ejemplo verificados con una implementación de referencia: `ejemplos/oferta-ejemplo.json` (4 materias inventadas, 36 combinaciones) y tres escenarios con sus preferencias y su resultado esperado; `escenario-1-todas.json` trae las 36 combinaciones con su puntaje.
 

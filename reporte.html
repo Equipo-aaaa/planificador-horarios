@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reporte, Generador de horarios CUCEI</title>
+  <meta name="description" content="Reporte del proyecto final de Análisis de Algoritmos: Generador de horarios CUCEI, con backtracking con poda, búsqueda exhaustiva y estrategia voraz.">
+
+  <!-- Mismo tema que las otras páginas, aplicado antes de pintar -->
+  <script>
+    try {
+      const tema = localStorage.getItem('horarios:tema');
+      if (tema === 'dark' || tema === 'light') document.documentElement.dataset.bsTheme = tema;
+    } catch { /* sin localStorage se queda el tema claro */ }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <link href="css/estilos.css" rel="stylesheet">
+  <link href="css/modulos/grafica.css" rel="stylesheet">
+  <link href="css/modulos/reporte.css" rel="stylesheet">
+</head>
+<body class="pagina-documento">
+
+  <!-- ===================== Barra superior (igual que en las otras páginas) ===================== -->
+  <header class="barra">
+    <a class="marca" href="index.html">
+      <span class="marca-icono"><i class="bi bi-calendar3-week"></i></span>
+      <span class="marca-texto">Planificador de horarios <small>CUCEI 2026B</small></span>
+    </a>
+
+    <nav class="pestanas-pagina">
+      <a href="index.html">Horario</a>
+      <a href="analisis.html">Análisis</a>
+      <a href="reporte.html" aria-current="page">Reporte</a>
+    </nav>
+
+    <div class="barra-derecha">
+      <button class="boton-icono" type="button" id="btn-tema" aria-label="Cambiar a tema oscuro">
+        <i class="bi bi-moon"></i>
+      </button>
+      <img src="img/escudo-cucei.webp" alt="CUCEI" class="escudo">
+    </div>
+  </header>
+
+  <div class="reporte">
+    <!-- Índice: fijo a la izquierda en escritorio -->
+    <nav class="reporte__indice" aria-label="Contenido del reporte">
+      <p class="titulo-seccion">Contenido</p>
+      <ol>
+        <li><a href="#problema">Problema</a></li>
+        <li><a href="#equipo">Equipo</a></li>
+        <li><a href="#estrategias">Estrategias</a></li>
+        <li><a href="#metodologia">Metodología</a></li>
+        <li><a href="#resultados">Resultados</a></li>
+        <li><a href="#comparacion">Comparación</a></li>
+        <li><a href="#pertinencia">Otras técnicas</a></li>
+        <li><a href="#conclusiones">Conclusiones</a></li>
+        <li><a href="#evidencias">Evidencias</a></li>
+        <li><a href="#enlaces">Enlaces</a></li>
+        <li><a href="#referencias">Referencias</a></li>
+      </ol>
+    </nav>
+
+    <main class="reporte__cuerpo">
+
+      <header class="reporte__portada">
+        <p class="reporte__materia">Análisis de Algoritmos (IL355), sección D01, NRC 204835. CUCEI, Universidad de Guadalajara, calendario 2026B</p>
+        <h1>Generador de horarios CUCEI</h1>
+        <p class="reporte__resumen">
+          Cada ciclo, los estudiantes de CUCEI tienen que armar su horario eligiendo un NRC de cada materia, y la sección
+          que eligen en una materia limita lo que pueden elegir en las demás. Hicimos un sistema web que arma ese horario
+          por ellos: toma la oferta de SIIAU, el orden en que prefieren las secciones y su turno, y propone las 3 mejores
+          opciones sin empalmes. Para resolverlo probamos tres estrategias y nos quedamos con el <b>backtracking con
+          poda</b>, porque llega al mismo resultado que revisar todas las combinaciones, pero con 8 materias tarda
+          milisegundos en lugar de minutos.
+        </p>
+        <div class="reporte__cifras">
+          <div><b>3</b><span>estrategias comparadas</span></div>
+          <div><b>700</b><span>problemas medidos con la oferta real</span></div>
+          <div><b>18,418×</b><span>más rápido que la exhaustiva con 8 materias</span></div>
+          <div><b>5.6 ms</b><span>peor caso del backtracking con 8 materias</span></div>
+        </div>
+        <div class="reporte__botones">
+          <a class="boton" href="index.html"><i class="bi bi-calendar3-week" aria-hidden="true"></i>Abrir el generador</a>
+          <a class="enlace" href="https://github.com/Equipo-aaaa/planificador-horarios" target="_blank" rel="noopener"><i class="bi bi-github" aria-hidden="true"></i>Repositorio</a>
+          <a class="enlace" href="analisis.html"><i class="bi bi-graph-up" aria-hidden="true"></i>Medir en tu computadora</a>
+        </div>
+      </header>
+
+      <!-- ============ Problema ============ -->
+      <section id="problema">
+        <h2>Problema</h2>
+        <p>
+          Cada materia tiene varias secciones, con distinto profesor, días y horas. Si dos clases caen el mismo día a la
+          misma hora hay un empalme y hay que empezar de nuevo. Por eso armar un horario es un problema combinatorio: el
+          número de horarios posibles es el producto de las secciones de cada materia. Con 6 materias de 5 secciones ya son
+          5<sup>6</sup> = 15,625 combinaciones, y con la oferta real es mucho peor: 6 materias dan en promedio unos
+          <b>4 millones</b> de horarios posibles y 8 materias casi <b>300 millones</b>.
+        </p>
+        <p>
+          SIIAU solo muestra la oferta; no combina secciones ni avisa de los empalmes. Revisar las combinaciones a mano no
+          es práctico, y hacerlo por fuerza bruta en el navegador tampoco, como vimos al medir.
+        </p>
+        <p>
+          <b>Objetivo general.</b> Implementar un sistema web que genere automáticamente opciones de horario sin empalmes para
+          los estudiantes de CUCEI, tomando como base la oferta académica de SIIAU, las prioridades de sección y el turno
+          preferido de cada usuario, permitiendo además ajustarlas manualmente para reducir el tiempo y los errores al planear
+          su registro.
+        </p>
+
+        <h3>Cómo calificamos un horario</h3>
+        <p>Para decidir cuál de dos horarios es mejor, los comparamos en este orden:</p>
+        <ol class="reporte__lista">
+          <li><b>Menos materias en conflicto.</b> Si no hay forma de acomodar todo sin choques, se muestran los horarios con menos choques.</li>
+          <li><b>Menor costo.</b> Cada lugar que una sección está por debajo de la favorita del estudiante suma 100 puntos, y cada minuto de clase fuera de su turno suma 1. Elegimos 100 para que bajar un lugar en la lista pese lo mismo que 100 minutos fuera de turno a la semana: así las preferencias importan más que el turno, sin ignorarlo.</li>
+          <li><b>Menos minutos de huecos</b> entre clases del mismo día.</li>
+          <li><b>NRC menores.</b> Casi nunca se usa, pero hace que las distintas búsquedas devuelvan los horarios en el mismo orden y se puedan comparar.</li>
+        </ol>
+
+        <h3>Alcances y limitaciones</h3>
+        <p>Los cupos se muestran con la hora en que se descargó la oferta, pero el algoritmo no los toma en cuenta: el estudiante
+          los revisa en SIIAU antes de registrarse. El orden de las secciones lo decide solo el estudiante, sin reseñas de
+          profesores. Como SIIAU no tiene API, leemos su página a través de dos funciones de Netlify; si SIIAU falla o bloquea las
+          consultas, el sistema usa una copia de la oferta guardada en el repositorio.</p>
+      </section>
+
+      <!-- ============ Equipo ============ -->
+      <section id="equipo">
+        <h2>Equipo</h2>
+        <div class="reporte__equipo">
+          <article>
+            <h3>Diego Antonio Espinosa Salinas</h3>
+            <p>Contratos de datos, núcleo (empalmes, puntaje y cota optimista), página principal, integración, guardado del avance y este reporte.</p>
+          </article>
+          <article>
+            <h3>Daniel Alejandro Rodríguez González</h3>
+            <p>Repositorio y tablero, Netlify, consulta a SIIAU, respaldo de la oferta, panel de entrada, turno, copiar NRC y exportar imagen.</p>
+          </article>
+          <article>
+            <h3>Brayan Jaziel Navarro Ayala</h3>
+            <p>Búsqueda exhaustiva, backtracking con poda y sus mejoras, problemas aleatorios, estrategia voraz, pruebas y mediciones.</p>
+          </article>
+          <article>
+            <h3>José Andrés Flores Parra</h3>
+            <p>Ficha de sección, cuadrícula, listas de prioridad, edición manual, gráficas y página de análisis.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ Estrategias ============ -->
+      <section id="estrategias">
+        <h2>Estrategias implementadas</h2>
+        <p>Las tres reciben el mismo problema (las materias con sus secciones candidatas, en el orden de prioridad del
+          estudiante, y su turno) y usan las mismas funciones del núcleo para detectar empalmes y calcular el puntaje. Así, lo
+          único que cambia entre ellas es la forma de buscar. En las complejidades, <i>m</i> es el número de materias y
+          <i>k</i> el promedio de secciones por materia.</p>
+
+        <div class="reporte__estrategias">
+          <article class="estrategia" style="--color: var(--materia-7)">
+            <h3>Búsqueda exhaustiva</h3>
+            <p class="estrategia__tipo">Fuerza bruta, algoritmo base</p>
+            <p>Elige una sección por materia de forma recursiva: cada nivel es una materia, agrega la sección al bajar y la
+              quita al regresar. Al completar un horario lo califica y, si es mejor que el tercer lugar, lo mete al top 3. Siempre
+              da la respuesta correcta, pero revisa todas las combinaciones.</p>
+            <p class="estrategia__complejidad">O(<i>k<sup>m</sup></i> · <i>m</i>²): <i>k</i> + <i>k</i>² + … + <i>k<sup>m</sup></i> nodos, y comparar todas las parejas de materias en cada horario</p>
+          </article>
+          <article class="estrategia" style="--color: var(--materia-1)">
+            <h3>Backtracking con poda</h3>
+            <p class="estrategia__tipo">Ramificación y acotamiento, la que usa el sistema</p>
+            <p>Usa la misma recursión, pero antes de bajar calcula una <b>cota optimista</b>: el costo de lo ya elegido más la
+              sección más barata de cada materia que falta. Si ni en ese mejor caso la rama entra al top 3, la abandona sin
+              revisarla. Recorre primero las materias con más secciones y calcula la cota de forma incremental.</p>
+            <p class="estrategia__complejidad">El peor caso sigue siendo O(<i>k<sup>m</sup></i> · <i>m</i>²), pero en la práctica visita cientos de nodos</p>
+          </article>
+          <article class="estrategia" style="--color: var(--materia-3)">
+            <h3>Estrategia voraz</h3>
+            <p class="estrategia__tipo">Algoritmo voraz, referencia rápida</p>
+            <p>Recorre las materias una sola vez y, para cada una, toma la primera sección de la lista del estudiante que no choque
+              con las que ya eligió. Si todas chocan, toma la de menor costo. Nunca regresa a corregir una decisión, así que es muy
+              rápida, pero no siempre da el mejor horario.</p>
+            <p class="estrategia__complejidad">O(<i>m</i>² · <i>k</i>): cada sección se compara con las ya elegidas, sin regresar</p>
+          </article>
+        </div>
+
+        <h3>Por qué la poda no descarta buenos horarios</h3>
+        <p>Para que la poda sea confiable, la cota nunca debe prometer menos de lo que la rama puede lograr. La nuestra cumple
+          eso porque agregar materias no quita choques, y cada materia que falta cuesta al menos su sección más barata. Tampoco
+          podamos cuando una rama empata con el tercer lugar en conflictos y costo, porque todavía puede ganar por huecos o por
+          NRC, y los huecos no entran en la cota porque una clase nueva puede rellenar un espacio libre. Además lo comprobamos en
+          la práctica: el backtracking y la exhaustiva dan <b>exactamente el mismo top 3</b> en los 3 escenarios de ejemplo, en
+          los 420 problemas aleatorios de las pruebas y en todos los problemas de las mediciones.</p>
+        <p>En el escenario 1 de los datos de ejemplo (4 materias con 3, 2, 3 y 2 secciones), la exhaustiva visita 63 nodos y
+          evalúa las 36 combinaciones; el backtracking visita 29 nodos y evalúa solo 7 para llegar al mismo resultado. Por
+          ejemplo, la sección 100003 es la tercera opción del estudiante (200 puntos) y tiene 230 minutos fuera de turno, así que
+          cualquier horario con ella cuesta al menos 430. Como en ese momento el top 3 ya tiene horarios de 100, 200 y 200, se
+          descartan las 12 combinaciones que empiezan con esa sección sin revisarlas.</p>
+
+        <h3>Un caso en el que la voraz se equivoca</h3>
+        <p>En el escenario 2 de los datos de ejemplo (4 materias, turno vespertino), la voraz toma la sección favorita de cada
+          materia porque no chocan entre sí, aunque todas son de la mañana. Como decide materia por materia, no ve que juntas suman
+          muchos minutos fuera del turno. El backtracking evalúa el horario completo y prefiere secciones de la tarde, aunque estén
+          más abajo en la lista.</p>
+        <div class="table-responsive">
+          <table class="grafica__tabla reporte__tabla">
+            <thead><tr><th>Estrategia</th><th>NRC elegidos</th><th class="num">Choques</th><th class="num">Costo</th><th class="num">Huecos</th></tr></thead>
+            <tbody>
+              <tr><td><span class="grafica__muestra" style="background: var(--materia-1)"></span>Backtracking</td><td class="mono">100003, 100011, 100023, 100032</td><td class="num">0</td><td class="num"><b>860</b></td><td class="num">8 h 20</td></tr>
+              <tr><td><span class="grafica__muestra" style="background: var(--materia-3)"></span>Voraz</td><td class="mono">100001, 100012, 100021, 100032</td><td class="num">0</td><td class="num">1,020</td><td class="num">4 h 20</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ Metodología ============ -->
+      <section id="metodologia">
+        <h2>Metodología experimental</h2>
+        <h3>Casos de prueba</h3>
+        <ul class="reporte__lista">
+          <li><b>Escenarios de ejemplo.</b> Cuatro materias inventadas con 36 combinaciones y tres escenarios (matutino,
+            vespertino y con conflictos), cada uno con su resultado esperado. Los usamos desde el primer checkpoint para que todos
+            trabajáramos con las mismas reglas.</li>
+          <li><b>Problemas aleatorios con la oferta real.</b> Usamos la copia de la oferta del calendario 2026B (56 materias y 676
+            secciones de ICOM). Un generador con semilla elige las materias al azar y arma el problema con turno matutino; con la
+            misma semilla sale siempre el mismo problema, así que cualquiera del equipo puede repetir una medición. Para las
+            mediciones finales usamos 100 problemas por tamaño, de 2 a 8 materias.</li>
+          <li><b>Pruebas automáticas en Node.</b> Del núcleo (empalmes, puntaje y cota), del generador de problemas y de la
+            búsqueda, que compara el backtracking contra la exhaustiva en 420 problemas aleatorios, incluidos casos forzados con
+            pocas secciones para provocar choques.</li>
+        </ul>
+        <h3>Métricas</h3>
+        <div class="table-responsive">
+          <table class="grafica__tabla reporte__tabla">
+            <thead><tr><th>Métrica</th><th>Qué mide</th><th>¿Depende de la computadora?</th></tr></thead>
+            <tbody>
+              <tr><td>Nodos visitados</td><td>Cuántas veces se coloca una sección en un horario a medio armar. Es nuestra métrica principal.</td><td>No</td></tr>
+              <tr><td>Horarios posibles</td><td>El producto de las secciones de cada materia, que es lo que revisaría la exhaustiva.</td><td>No</td></tr>
+              <tr><td>Tiempo</td><td>Milisegundos por problema; sirve para ver el orden de magnitud.</td><td>Sí</td></tr>
+              <tr><td>Calidad de la voraz</td><td>En cuántos problemas dio el mismo horario que el óptimo, y cuántos choques dejó que el backtracking sí evita.</td><td>No</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="nota">Las mediciones de este reporte se hicieron en Node.js 22 (Intel Xeon a 2.1 GHz). El tiempo del backtracking
+          es el mejor de 5 pasadas por problema. La exhaustiva solo se ejecuta en problemas de hasta 1,000,000 de horarios posibles;
+          sus nodos se calcularon para todos y se verificaron contra la búsqueda donde sí se ejecutó. En la
+          <a href="analisis.html">página de análisis</a> cada tiempo es el promedio de repetir la búsqueda hasta juntar al menos
+          5 ms, porque el reloj del navegador mide en pasos de unos 0.1 ms.</p>
+      </section>
+
+      <!-- ============ Resultados ============ -->
+      <section id="resultados">
+        <h2>Resultados</h2>
+        <div class="reporte__graficas">
+          <figure class="reporte__figura">
+            <figcaption><b>Nodos visitados</b> (escala logarítmica, promedio de 100 problemas)</figcaption>
+            <div class="grafica__lienzo"><canvas id="grafica-nodos" role="img" aria-label="Nodos visitados por cada estrategia contra el número de materias"></canvas></div>
+          </figure>
+          <figure class="reporte__figura">
+            <figcaption><b>Tiempo por problema</b> (escala logarítmica)</figcaption>
+            <div class="grafica__lienzo"><canvas id="grafica-tiempo" role="img" aria-label="Tiempo de cada estrategia contra el número de materias"></canvas></div>
+          </figure>
+          <figure class="reporte__figura reporte__figura--ancha">
+            <figcaption><b>¿Qué tan seguido la voraz da el mejor horario?</b> (de cada 100 problemas, en cuántos dio el mismo horario que el backtracking)</figcaption>
+            <div class="grafica__lienzo grafica__lienzo--baja"><canvas id="grafica-voraz" role="img" aria-label="Porcentaje de problemas en los que la voraz dio el óptimo, por número de materias"></canvas></div>
+          </figure>
+        </div>
+        <p>La exhaustiva crece casi 10 veces con cada materia que se agrega; el backtracking, unas 2 veces. Por eso con 8
+          materias, una carga normal de semestre, el backtracking visita en promedio 1,723 nodos, mientras que la exhaustiva
+          tendría que visitar 330 millones.</p>
+
+        <h3>Tabla de mediciones</h3>
+        <div class="table-responsive">
+          <table class="grafica__tabla reporte__tabla" id="tabla-mediciones">
+            <thead>
+              <tr>
+                <th>Materias</th><th class="num">Horarios posibles</th>
+                <th class="num">Exhaustiva: nodos</th><th class="num">Exhaustiva: ms</th>
+                <th class="num">Backtracking: nodos</th><th class="num">Backtracking: ms</th>
+                <th class="num">Voraz: nodos</th><th class="num">Voraz: ms</th><th class="num">Voraz = óptimo</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="nota">Entre paréntesis, en cuántos de los 100 problemas se pudo ejecutar la exhaustiva. Su promedio es de esos
+          problemas, que son los más chicos, así que el tiempo real es mayor.</p>
+
+        <h3>Mejoras de poda</h3>
+        <p>Probamos dos mejoras que no cambian el resultado. Con la <b>cota incremental</b>, en lugar de recalcular la cota desde
+          cero en cada nodo, se precalcula al inicio y en cada paso solo se suma o resta la sección elegida; eso bajó el tiempo
+          hasta 88% por sí solo. Con el <b>orden de las materias</b> nos llevamos una sorpresa: el backlog proponía recorrer primero
+          las de menos secciones, una heurística común en backtracking, pero al medir resultó que eso aumentaba los nodos 68%,
+          mientras que empezar por las de más secciones los reducía 28%. La razón es que cada rama que sobrevive a la poda paga
+          todas las secciones del siguiente nivel, así que conviene pagar las materias más anchas una sola vez, al principio.
+          Juntas, las dos mejoras bajaron el tiempo con 8 materias de 3.19 ms a 0.29 ms (91% menos).</p>
+      </section>
+
+      <!-- ============ Comparación ============ -->
+      <section id="comparacion">
+        <h2>Comparación de los enfoques</h2>
+        <div class="table-responsive">
+          <table class="grafica__tabla reporte__tabla">
+            <thead><tr><th></th><th>Exhaustiva</th><th>Backtracking con poda</th><th>Voraz</th></tr></thead>
+            <tbody>
+              <tr><td>¿Da el mejor horario?</td><td>Siempre</td><td>Siempre (mismo top 3)</td><td>De 60% (2 materias) a 9% (8 materias)</td></tr>
+              <tr><td>Nodos con 8 materias</td><td>330 millones</td><td>1,723</td><td>11</td></tr>
+              <tr><td>Tiempo con 8 materias</td><td>Varios minutos (estimado; no se ejecuta)</td><td>0.32 ms (peor caso 5.6 ms)</td><td>0.007 ms</td></tr>
+              <tr><td>Choques que se pudieron evitar</td><td>Ninguno</td><td>Ninguno</td><td>En hasta 6 de 100 problemas con 8 materias</td></tr>
+              <tr><td>Opciones que propone</td><td>3</td><td>3</td><td>1</td></tr>
+              <tr><td>Su papel en el proyecto</td><td>Referencia para validar la poda</td><td>La que usa el sistema</td><td>Referencia de velocidad</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>El backtracking visita entre el 18% (2 materias) y el 0.0005% (8 materias) de los nodos de la exhaustiva, y con 8
+          materias es <b>18,418 veces más rápido</b> en los problemas donde pudimos medir las dos. La voraz es todavía más rápida,
+          pero su calidad cae justo en las cargas más comunes: con 7 u 8 materias da el mejor horario en menos de 1 de cada 6
+          problemas, y en algunos deja choques que sí se podían evitar.</p>
+      </section>
+
+      <!-- ============ Otras técnicas ============ -->
+      <section id="pertinencia">
+        <h2>¿Por qué no usamos otras técnicas del curso?</h2>
+        <p>No todas las técnicas del semestre encajan en este problema. Estas son las que consideramos:</p>
+        <ul class="reporte__lista">
+          <li><b>Programación dinámica.</b> Sirve cuando el problema se divide en subproblemas que se repiten y cuya mejor solución
+            se puede guardar y reutilizar. Aquí, que una sección convenga o no depende de <i>todas</i> las que ya se eligieron (por
+            los choques y los huecos), así que el "estado" tendría que ser el horario completo a medio armar. Casi no habría
+            subproblemas repetidos y la tabla crecería igual que la exhaustiva.</li>
+          <li><b>Divide y vencerás.</b> Necesita partir el problema en partes independientes y luego juntar sus soluciones. Las
+            materias no son independientes, porque cualquier par puede chocar: resolver dos mitades por separado no garantiza que
+            al juntarlas no haya empalmes.</li>
+          <li><b>Voraz.</b> Sí la implementamos, como tercera estrategia, para medir cuánto se pierde por no regresar a corregir.
+            Conviene cuando se necesita una respuesta instantánea y aceptable; aquí el estudiante quiere las mejores opciones y el
+            backtracking ya responde en milisegundos, así que no la usamos en el sistema.</li>
+          <li><b>Backtracking con poda (ramificación y acotamiento).</b> Es la que encaja: explora el mismo espacio que la
+            exhaustiva, pero la cota permite descartar ramas enteras sin perder el mejor horario.</li>
+        </ul>
+      </section>
+
+      <!-- ============ Conclusiones ============ -->
+      <section id="conclusiones">
+        <h2>Conclusiones</h2>
+        <p>El backtracking con poda es la estrategia que conviene para este sistema. Llega exactamente a las mismas 3 mejores
+          opciones que revisar todas las combinaciones, y con 8 materias, una carga completa, el peor de 100 problemas tardó 5.6
+          ms. Sin esta técnica el sistema no serviría: nadie va a esperar segundos o minutos cada vez que presiona Generar.</p>
+        <p>La exhaustiva no la descartamos. Desde 6 materias ya tarda cerca de un segundo o más, y con 8 serían varios minutos por
+          problema, pero como siempre encuentra la respuesta correcta es la que nos permitió comprobar que la poda no se equivoca:
+          si el backtracking hubiera descartado un buen horario, en las pruebas lo habríamos visto.</p>
+        <p>La voraz es la más rápida, pero no basta cuando importa la calidad. Su probabilidad de dar el mejor horario cae de 60%
+          con 2 materias a 9% con 8, y a veces deja choques que se podían evitar. Sirve si solo se necesita una respuesta
+          inmediata, no para que un estudiante decida su horario.</p>
+        <p>También nos quedó claro que hay que medir antes de suponer. Recorrer primero las materias con menos secciones parecía
+          lo razonable y resultó peor; las mediciones nos llevaron al orden contrario y, junto con la cota incremental, a bajar
+          el tiempo 91%. Y algunos problemas solo aparecieron al probar con la oferta real, como el calendario 27A, cuyos NRC ya
+          estaban publicados en SIIAU pero todavía sin horarios.</p>
+        <p><b>Trabajo futuro:</b> aplicar con estudiantes la prueba que diseñamos para medir el tiempo y los errores al armar el
+          horario a mano y con el sistema (el protocolo está en
+          <a href="https://github.com/Equipo-aaaa/planificador-horarios/tree/main/docs/prueba-estudiantes" target="_blank" rel="noopener">docs/prueba-estudiantes</a>),
+          elegir las materias desde la malla curricular de cada carrera (SIIAU no la publica de forma que se pueda consultar), usar
+          el resultado de la voraz como top 3 inicial para que la poda empiece desde el primer paso, y avisar cuando cambie el cupo
+          de una sección.</p>
+      </section>
+
+      <!-- ============ Evidencias ============ -->
+      <section id="evidencias">
+        <h2>Evidencias del desarrollo</h2>
+        <h3>Avances por etapa</h3>
+        <ol class="reporte__linea-tiempo">
+          <li>
+            <span class="reporte__fecha">Checkpoint 1, del 12 al 18 de noviembre</span>
+            <p>Problema, equipo, FODA y backlog. Contratos de datos y datos de ejemplo, núcleo (empalmes, puntaje y cota),
+              búsqueda exhaustiva como algoritmo base, consulta a SIIAU desde Netlify con respaldo, ficha de sección y cuadrícula.
+              15 de 41 tareas terminadas.</p>
+          </li>
+          <li>
+            <span class="reporte__fecha">Checkpoint 2, del 19 al 22 de noviembre</span>
+            <p>Backtracking con poda validado contra la exhaustiva, problemas aleatorios, mejoras de poda, gráficas y página de
+              análisis, comparación preliminar y el flujo de buscar, ordenar y generar en la página publicada. 28 de 41 tareas
+              terminadas.</p>
+          </li>
+          <li>
+            <span class="reporte__fecha">Sprint 3 y entrega final, del 23 al 30 de noviembre</span>
+            <p>Estrategia voraz, mediciones finales de las tres estrategias, guardado del avance, edición manual, copiar NRC,
+              exportar imagen, las mejoras de interfaz que detectamos al usar el sistema nosotros mismos, este reporte, el README,
+              la publicación de la versión final y la presentación.</p>
+          </li>
+        </ol>
+
+        <h3>Pruebas</h3>
+        <ul class="reporte__lista">
+          <li>Núcleo: 47 pruebas en Node, incluidas las 36 combinaciones del escenario 1 con su puntaje y su lugar exactos.</li>
+          <li>Búsqueda: 17 pruebas que comparan el backtracking contra la exhaustiva en 420 problemas aleatorios, con distintos
+            tamaños de resultado (1, 2 y 5 opciones), y revisan que no haya empalmes cuando existe un horario sin choques.</li>
+          <li>Problemas aleatorios: 13 pruebas, entre ellas que con la misma semilla salga siempre el mismo problema y que la
+            oferta original no se modifique.</li>
+          <li>Una página de demostración por módulo en <span class="mono">demos/</span> (ficha, listas, cuadrícula, panel y
+            gráfica), que revisábamos antes de aprobar cada cambio.</li>
+        </ul>
+
+        <h3>Historial de cambios</h3>
+        <p>Trabajamos con una tarea por issue en GitHub Projects, una rama por tarea y un pull request que otro integrante revisaba
+          antes de integrarlo a <span class="mono">main</span>. Nadie modificaba las carpetas de otro, y los contratos permitieron
+          avanzar en paralelo. El historial muestra el avance de las tres semanas:</p>
+        <div class="reporte__botones">
+          <a class="enlace" href="https://github.com/Equipo-aaaa/planificador-horarios/commits/main" target="_blank" rel="noopener"><i class="bi bi-clock-history" aria-hidden="true"></i>Commits</a>
+          <a class="enlace" href="https://github.com/Equipo-aaaa/planificador-horarios/pulls?q=is%3Apr" target="_blank" rel="noopener"><i class="bi bi-git" aria-hidden="true"></i>Pull requests</a>
+          <a class="enlace" href="https://github.com/Equipo-aaaa/planificador-horarios/blob/main/docs/backlog.md" target="_blank" rel="noopener"><i class="bi bi-kanban" aria-hidden="true"></i>Backlog</a>
+          <a class="enlace" href="https://github.com/Equipo-aaaa/planificador-horarios/blob/main/docs/resultados-preliminares.md" target="_blank" rel="noopener"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i>Resultados del Checkpoint 2</a>
+        </div>
+      </section>
+
+      <!-- ============ Enlaces ============ -->
+      <section id="enlaces">
+        <h2>Enlaces</h2>
+        <ul class="reporte__enlaces">
+          <li><span>Generador de horarios</span><a href="https://udg-horario.netlify.app/">udg-horario.netlify.app</a></li>
+          <li><span>Repositorio</span><a href="https://github.com/Equipo-aaaa/planificador-horarios" target="_blank" rel="noopener">github.com/Equipo-aaaa/planificador-horarios</a></li>
+          <li><span>Página de análisis</span><a href="https://udg-horario.netlify.app/analisis.html">udg-horario.netlify.app/analisis.html</a></li>
+          <li><span>Mediciones</span><a href="https://github.com/Equipo-aaaa/planificador-horarios/blob/main/docs/mediciones.md" target="_blank" rel="noopener">docs/mediciones.md</a></li>
+        </ul>
+      </section>
+
+      <!-- ============ Referencias ============ -->
+      <section id="referencias">
+        <h2>Referencias</h2>
+        <ul class="reporte__referencias">
+          <li>Bitner, J. R., &amp; Reingold, E. M. (1975). Backtrack programming techniques. <i>Communications of the ACM, 18</i>(11), 651–656.</li>
+          <li>Cormen, T. H., Leiserson, C. E., Rivest, R. L., &amp; Stein, C. (2022). <i>Introduction to algorithms</i> (4.ª ed.). MIT Press.</li>
+          <li>Golomb, S. W., &amp; Baumert, L. D. (1965). Backtrack programming. <i>Journal of the ACM, 12</i>(4), 516–524.</li>
+          <li>Land, A. H., &amp; Doig, A. G. (1960). An automatic method of solving discrete programming problems. <i>Econometrica, 28</i>(3), 497–520.</li>
+          <li>Levitin, A. (2012). <i>Introduction to the design and analysis of algorithms</i> (3.ª ed.). Pearson.</li>
+          <li>MDN Web Docs. (2026). Intercambio de recursos de origen cruzado (CORS). Mozilla. https://developer.mozilla.org/es/docs/Web/HTTP/Guides/CORS</li>
+          <li>Schaerf, A. (1999). A survey of automated timetabling. <i>Artificial Intelligence Review, 13</i>(2), 87–127.</li>
+          <li>Universidad de Guadalajara. (s.f.). <i>Sistema Integral de Información y Administración Universitaria (SIIAU)</i>. https://siiau.udg.mx/</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <footer class="pie">
+    <span>Proyecto final de Análisis de Algoritmos, CUCEI, Universidad de Guadalajara, 2026B</span>
+    <span>Diego Espinosa, Daniel Rodríguez, Brayan Navarro y Andrés Flores</span>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script type="module" src="js/app/tema.js"></script>
+  <script type="module" src="js/reporte/reporte.js"></script>
+</body>
+</html>

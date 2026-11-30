@@ -1,0 +1,194 @@
+/* DI-11 · Página del reporte: un documento largo que se desplaza normal (no en
+   columnas como el planificador), con el índice fijo a la izquierda en escritorio. */
+
+body.pagina-documento { height: auto; overflow: visible; display: block; }
+html:has(body.pagina-documento) { scroll-behavior: smooth; scroll-padding-top: calc(var(--alto-barra) + 1rem); }
+
+.reporte {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 52rem);
+  justify-content: center;
+  gap: 3rem;
+  padding: 2rem 1.5rem 4rem;
+}
+
+/* ---------- Índice ---------- */
+.reporte__indice {
+  position: sticky;
+  top: calc(var(--alto-barra) + 2rem);
+  align-self: start;
+  font-size: 13px;
+}
+.reporte__indice ol { list-style: none; margin: .5rem 0 0; padding: 0; }
+.reporte__indice a {
+  display: block;
+  padding: .3rem .6rem;
+  border-left: 2px solid var(--linea);
+  color: var(--texto-2);
+  text-decoration: none;
+}
+.reporte__indice a:hover { color: var(--texto); border-left-color: var(--acento); }
+.reporte__indice a.activo { color: var(--texto); border-left-color: var(--acento); font-weight: 500; }
+
+/* ---------- Cuerpo ---------- */
+.reporte__cuerpo { font-size: 14.5px; line-height: 1.65; color: var(--texto); }
+.reporte__cuerpo > section { padding-top: 2.5rem; margin-top: 2.5rem; border-top: 1px solid var(--linea); }
+.reporte__cuerpo h1 { font-size: 2rem; font-weight: 650; letter-spacing: -.02em; margin: .25rem 0 1rem; }
+.reporte__cuerpo h2 { font-size: 1.35rem; font-weight: 600; letter-spacing: -.01em; margin: 0 0 1rem; }
+.reporte__cuerpo h3 { font-size: 1rem; font-weight: 600; margin: 1.75rem 0 .6rem; }
+.reporte__cuerpo p { margin: 0 0 .9rem; }
+.reporte__cuerpo a:not(.boton):not(.enlace) { color: var(--acento); }
+.reporte__cuerpo .nota { font-size: 12.5px; }
+.reporte__lista { padding-left: 1.25rem; margin: 0 0 1rem; }
+.reporte__lista li { margin-bottom: .5rem; }
+
+/* ---------- Portada ---------- */
+.reporte__materia { color: var(--texto-3); font-size: 13px; margin: 0; }
+.reporte__resumen { font-size: 16px; color: var(--texto-2); max-width: 46rem; }
+.reporte__cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: .75rem;
+  margin: 1.5rem 0;
+}
+.reporte__cifras div {
+  padding: .9rem 1rem;
+  border-radius: 10px;
+  background: var(--superficie-2);
+}
+.reporte__cifras b { display: block; font-size: 1.4rem; font-weight: 600; letter-spacing: -.01em; }
+.reporte__cifras span { color: var(--texto-2); font-size: 12.5px; line-height: 1.35; display: block; }
+.reporte__botones { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin: 1rem 0; }
+.reporte__botones .boton { text-decoration: none; }
+
+/* ---------- Equipo ---------- */
+.reporte__equipo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+}
+.reporte__equipo article {
+  padding: .9rem 1rem;
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+}
+.reporte__equipo h3 { margin: 0 0 .3rem; font-size: 14px; }
+.reporte__equipo p { margin: 0; color: var(--texto-2); font-size: 13px; line-height: 1.5; }
+
+/* ---------- Estrategias ---------- */
+.reporte__estrategias {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: .75rem;
+  margin: 1rem 0;
+}
+.estrategia {
+  padding: 1rem;
+  border: 1px solid var(--linea);
+  border-top: 3px solid var(--color);
+  border-radius: 10px;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.estrategia h3 { margin: 0; font-size: 15px; }
+.estrategia__tipo { color: var(--texto-3); font-size: 12px; margin: .1rem 0 .6rem !important; }
+.estrategia__complejidad {
+  margin: .6rem 0 0 !important;
+  padding-top: .6rem;
+  border-top: 1px solid var(--linea);
+  color: var(--texto-2);
+  font-size: 12.5px;
+}
+
+/* ---------- Tablas y gráficas ---------- */
+.reporte__tabla { margin-bottom: 1rem; }
+.reporte__tabla td, .reporte__tabla th { white-space: normal; }
+.reporte__tabla td.num { white-space: nowrap; }
+.reporte__tabla th { vertical-align: bottom; }
+#tabla-mediciones { font-size: 12.5px; }
+#tabla-mediciones th, #tabla-mediciones td { padding: .4rem .45rem; }
+.reporte__tabla .grafica__muestra { margin-right: .5rem; vertical-align: middle; }
+
+.reporte__graficas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.reporte__figura {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+}
+.reporte__figura--ancha { grid-column: 1 / -1; }
+.reporte__figura figcaption { font-size: 13px; color: var(--texto-2); margin-bottom: .5rem; }
+.reporte__figura figcaption b { color: var(--texto); font-weight: 600; }
+.reporte__figura .grafica__lienzo { height: 17rem; }
+.reporte__figura .grafica__lienzo--baja { height: 13rem; }
+
+/* ---------- Prueba con estudiantes ---------- */
+.reporte__pendiente {
+  display: flex;
+  gap: .75rem;
+  padding: .9rem 1rem;
+  border: 1px dashed var(--linea-fuerte);
+  border-radius: 10px;
+  color: var(--texto-2);
+  font-size: 13.5px;
+}
+.reporte__pendiente b { color: var(--texto); }
+.reporte__pendiente i { color: var(--materia-4); font-size: 1.1rem; }
+
+/* ---------- Línea de tiempo ---------- */
+.reporte__linea-tiempo { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--linea); }
+.reporte__linea-tiempo li { position: relative; padding: 0 0 1rem 1.25rem; }
+.reporte__linea-tiempo li::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: .45rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--acento-relleno);
+  border: 2px solid var(--fondo);
+}
+.reporte__fecha { font-weight: 600; font-size: 13.5px; }
+.reporte__linea-tiempo p { margin: .15rem 0 0; color: var(--texto-2); font-size: 13.5px; }
+
+/* ---------- Enlaces ---------- */
+.reporte__enlaces { list-style: none; padding: 0; margin: 0; }
+.reporte__enlaces li {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: .55rem 0;
+  border-bottom: 1px solid var(--linea);
+}
+.reporte__enlaces span { color: var(--texto-2); }
+.reporte__enlaces a { overflow-wrap: anywhere; }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 991.98px) {
+  .reporte { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 1.5rem 1rem 3rem; }
+  .reporte__indice { display: none; }
+  .reporte__graficas, .reporte__equipo { grid-template-columns: minmax(0, 1fr); }
+  .reporte__cuerpo h1 { font-size: 1.6rem; }
+  .reporte__enlaces li { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
+}
+
+/* Texto justificado, con separación silábica para que no queden huecos grandes */
+.reporte__cuerpo p,
+.reporte__cuerpo li { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.reporte__cuerpo .reporte__materia,
+.reporte__cuerpo figcaption,
+.reporte__indice li,
+.reporte__enlaces li,
+.reporte__cifras span,
+.estrategia p,
+.reporte__equipo p { text-align: left; hyphens: manual; }
+
+/* Referencias con sangría francesa */
+.reporte__referencias { list-style: none; padding: 0; margin: 0; font-size: 13.5px; }
+.reporte__referencias li { padding-left: 2rem; text-indent: -2rem; margin-bottom: .6rem; overflow-wrap: anywhere; }

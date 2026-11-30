@@ -4,14 +4,13 @@ Actualizado el 17/11/2026 (se agregaron BR-07, AN-09, DI-11 y TO-03). Si cambia 
 
 ## Calendario
 
-Las etapas siguen las revisiones del curso: Checkpoint 1 (semana del 16 al 19 de noviembre), Checkpoint 2 (semana del 23 al 26 de noviembre) y entrega final (semana del 30 de noviembre al 4 de diciembre). Cada sprint cierra antes o durante su semana de revisión, para llegar con su objetivo cumplido. Son 41 tareas en un repositorio nuevo, independiente de VisuAlgoritmos y de Huffman. Cada tarea es un PR que se prueba solo con su demo o sus pruebas.
+Las etapas siguen las revisiones del curso: Checkpoint 1 (semana del 16 al 19 de noviembre), Checkpoint 2 (semana del 23 al 26 de noviembre) y entrega final (lunes 30 de noviembre). Cada sprint cierra antes o durante su semana de revisión, para llegar con su objetivo cumplido. Son 40 tareas en un repositorio nuevo, independiente de VisuAlgoritmos y de Huffman. Cada tarea es un PR que se prueba solo con su demo o sus pruebas.
 
 | Etapa | Fechas | Hito al cerrar |
 | --- | --- | --- |
 | Sprint 1 | jue 12 al mié 18 nov | Página publicada; SIIAU responde desde Netlify y hay respaldo de la oferta; núcleo terminado; la búsqueda exhaustiva (algoritmo base) da el top 3 de los escenarios de ejemplo; la ficha y la cuadrícula funcionan con los datos de ejemplo. Se presenta en el Checkpoint 1 |
 | Sprint 2 | jue 19 al dom 22 nov | Backtracking con poda (segunda técnica) y sus mejoras, probado contra la exhaustiva; problemas aleatorios y página de análisis con la gráfica para la comparación preliminar; en la app ya se puede buscar, ordenar y generar. Se presenta en el Checkpoint 2 |
-| Sprint 3 | lun 23 al dom 29 nov | Flujo completo en la URL pública: buscar materias, ordenar fichas, generar, editar, copiar NRC y exportar; estrategia voraz como tercera estrategia; mediciones de las tres estrategias con la oferta real; prueba con estudiantes diseñada; código limpio y congelado |
-| Cierre | lun 30 nov al jue 3 dic | Prueba con estudiantes, página del reporte, README, deploy final y presentación para la entrega |
+| Sprint 3 | lun 23 al lun 30 nov | Flujo completo en la URL pública: buscar materias, ordenar fichas, generar, editar, copiar NRC y exportar; estrategia voraz como tercera estrategia; mediciones de las tres estrategias con la oferta real; prueba con estudiantes diseñada; código limpio; página del reporte, README, deploy final y presentación para la entrega final |
 
 Todo vive en el repositorio Equipo-aaaa/planificador-horarios. Cada integrante trabaja solo en su parte y respeta los tres contratos (modelo de datos, reglas del horario y módulos). Diego y Daniel revisan y aprueban los PR de todos, incluidos los propios.
 
@@ -420,9 +419,9 @@ Al cerrar el domingo 22, el backtracking con poda da exactamente el mismo top 3 
 - Si los datos vienen del respaldo, el panel lo indica
 - Código subido, con PR revisado y sin errores
 
-## Sprint 3 — Flujo completo e integración (23 al 29 nov)
+## Sprint 3 — Flujo completo, integración y entrega final (23 al 30 nov)
 
-Al cerrar el domingo 29, el flujo completo funciona en la URL pública, la estrategia voraz está lista como tercera estrategia, las mediciones de las tres estrategias con la oferta real están en una tabla, la prueba con estudiantes está diseñada y el código queda limpio y congelado. Diego integra cada PR en cuanto se aprueba, así que DI-09 solo conecta lo que falte.
+Al cerrar el lunes 30, día de la entrega final, el flujo completo funciona en la URL pública, la estrategia voraz está lista como tercera estrategia, las mediciones de las tres estrategias con la oferta real están en una tabla, la prueba con estudiantes está diseñada, el código queda limpio y están publicados la página del reporte, el README y la versión final, con la presentación lista. Diego integra cada PR en cuanto se aprueba, así que DI-09 solo conecta lo que falte.
 
 ### AN-04 · Descartar, recuperar y fijar fichas
 
@@ -430,7 +429,7 @@ Al cerrar el domingo 29, el flujo completo funciona en la URL pública, la estra
 
 **¿Quién lo hará?** Andrés
 
-**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 29/11/2026), a más tardar el 23/11/2026
+**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 30/11/2026), a más tardar el 23/11/2026
 
 **Depende de:** AN-03
 
@@ -446,7 +445,7 @@ Al cerrar el domingo 29, el flujo completo funciona en la URL pública, la estra
 
 **¿Quién lo hará?** Daniel
 
-**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 29/11/2026), a más tardar el 23/11/2026
+**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 30/11/2026), a más tardar el 23/11/2026
 
 **Depende de:** DA-08
 
@@ -462,7 +461,7 @@ Al cerrar el domingo 29, el flujo completo funciona en la URL pública, la estra
 
 **¿Quién lo hará?** Brayan
 
-**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 29/11/2026), a más tardar el 23/11/2026
+**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 30/11/2026), a más tardar el 23/11/2026
 
 **Depende de:** BR-04
 
@@ -480,7 +479,7 @@ Al cerrar el domingo 29, el flujo completo funciona en la URL pública, la estra
 
 **¿Quién lo hará?** Diego
 
-**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 29/11/2026), a más tardar el 24/11/2026
+**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 30/11/2026), a más tardar el 24/11/2026
 
 **Depende de:** DI-07
 
@@ -496,7 +495,7 @@ Al cerrar el domingo 29, el flujo completo funciona en la URL pública, la estra
 
 **¿Quién lo hará?** Brayan
 
-**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 29/11/2026), a más tardar el 24/11/2026
+**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 30/11/2026), a más tardar el 24/11/2026
 
 **Depende de:** BR-05, BR-07, DA-06
 
@@ -513,7 +512,7 @@ Al cerrar el domingo 29, el flujo completo funciona en la URL pública, la estra
 
 **¿Quién lo hará?** Andrés
 
-**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 29/11/2026), a más tardar el 25/11/2026
+**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 30/11/2026), a más tardar el 25/11/2026
 
 **Depende de:** AN-02, AN-04
 
@@ -530,7 +529,7 @@ Al cerrar el domingo 29, el flujo completo funciona en la URL pública, la estra
 
 **¿Quién lo hará?** Daniel
 
-**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 29/11/2026), a más tardar el 25/11/2026
+**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 30/11/2026), a más tardar el 25/11/2026
 
 **Depende de:** AN-02
 
@@ -546,7 +545,7 @@ Al cerrar el domingo 29, el flujo completo funciona en la URL pública, la estra
 
 **¿Quién lo hará?** Andrés
 
-**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 29/11/2026), a más tardar el 26/11/2026
+**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 30/11/2026), a más tardar el 26/11/2026
 
 **Depende de:** AN-07, BR-07
 
@@ -562,23 +561,25 @@ Al cerrar el domingo 29, el flujo completo funciona en la URL pública, la estra
 
 **¿Quién lo hará?** Diego
 
-**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 29/11/2026), a más tardar el 27/11/2026
+**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 30/11/2026), a más tardar el 27/11/2026
 
 **Depende de:** DI-08, AN-06, DA-09, DA-10
 
 **Definition of Done:**
 
-- En la URL pública funciona buscar → ordenar → generar → editar → copiar NRC
+- En la URL pública funciona el flujo completo: buscar, ordenar, generar, editar y copiar NRC
 - Cambiar el turno cambia las opciones generadas
 - Código subido, con PR revisado y sin errores
 
 ### AN-08 · Diseñar la prueba con estudiantes
 
+> El equipo decidió no aplicar la prueba (TO-02 se quitó del backlog el 29/11/2026): el PDF del proyecto no la pide y la comparación de estrategias ya se respalda con las mediciones. El protocolo queda en `docs/prueba-estudiantes/` como trabajo futuro.
+
 **¿Qué se hará?** Preparar la prueba que evalúa la herramienta con estudiantes de CUCEI: el caso que cada uno debe resolver (materias y preferencias), cómo se cronometra armarlo a mano y con la app, el formato para registrar los tiempos y un cuestionario breve de satisfacción.
 
 **¿Quién lo hará?** Andrés
 
-**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 29/11/2026), a más tardar el 28/11/2026
+**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 30/11/2026), a más tardar el 28/11/2026
 
 **Depende de:** DI-09
 
@@ -593,7 +594,7 @@ Al cerrar el domingo 29, el flujo completo funciona en la URL pública, la estra
 
 **¿Quién lo hará?** Todos
 
-**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 29/11/2026), a más tardar el 29/11/2026
+**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 30/11/2026), a más tardar el 30/11/2026
 
 **Depende de:** DI-09
 
@@ -603,34 +604,15 @@ Al cerrar el domingo 29, el flujo completo funciona en la URL pública, la estra
 - Las pruebas del núcleo y del algoritmo siguen pasando
 - Código subido, con PR revisado y sin errores
 
-## Cierre — Evaluación y entrega (30 nov al 3 dic)
-
-Del lunes 30 en adelante no se agregan funciones: se aplican las correcciones del profesor, se prueba con estudiantes, se publican el reporte y la versión final y se prepara la presentación.
-
-### TO-02 · Aplicar la prueba con estudiantes
-
-**¿Qué se hará?** Aplicar la prueba a compañeros de CUCEI, registrar cuánto tardan en armar su horario a mano y con la app, y juntar las respuestas del cuestionario, para demostrar que la herramienta reduce el tiempo y los errores.
-
-**¿Quién lo hará?** Todos
-
-**¿Cuándo se hará?** Cierre (Del 30/11/2026 al 03/12/2026), a más tardar el 30/11/2026
-
-**Depende de:** AN-08
-
-**Definition of Done:**
-
-- Cada integrante aplicó la prueba al menos a 2 estudiantes
-- Los tiempos y las respuestas están en una tabla lista para el README
-
 ### DI-11 · Página del reporte
 
 **¿Qué se hará?** Armar en el mismo sitio de Netlify la página pública del reporte que pide la entrega final: el problema y los integrantes, las tres estrategias, la metodología experimental (casos de prueba y métricas), los resultados con gráficas y tablas, la comparación con conclusiones respaldadas por los resultados, los enlaces al repositorio y a la app, y las evidencias del desarrollo (avances, pruebas e historial de cambios).
 
 **¿Quién lo hará?** Diego
 
-**¿Cuándo se hará?** Cierre (Del 30/11/2026 al 03/12/2026), a más tardar el 01/12/2026
+**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 30/11/2026), a más tardar el 30/11/2026
 
-**Depende de:** BR-06, AN-09, TO-02
+**Depende de:** BR-06, AN-09
 
 **Definition of Done:**
 
@@ -641,17 +623,17 @@ Del lunes 30 en adelante no se agregan funciones: se aplican las correcciones de
 
 ### DI-10 · README
 
-**¿Qué se hará?** Escribir el README del proyecto: qué problema resuelve, cómo se usa, cómo está organizado, cómo funciona el backtracking con poda, los resultados de las mediciones y de la prueba con estudiantes, y la declaración de uso de IA.
+**¿Qué se hará?** Escribir el README del proyecto: qué problema resuelve, cómo se usa, cómo está organizado, cómo funciona el backtracking con poda, los resultados de las mediciones y la declaración de uso de IA.
 
 **¿Quién lo hará?** Diego
 
-**¿Cuándo se hará?** Cierre (Del 30/11/2026 al 03/12/2026), a más tardar el 02/12/2026
+**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 30/11/2026), a más tardar el 30/11/2026
 
-**Depende de:** BR-06, TO-02
+**Depende de:** BR-06
 
 **Definition of Done:**
 
-- Incluye la tabla de mediciones y la de la prueba con estudiantes
+- Incluye la tabla de mediciones
 - Incluye capturas de la página principal y de la de análisis
 - Enlaza la página del reporte
 - Código subido, con PR revisado y sin errores
@@ -662,7 +644,7 @@ Del lunes 30 en adelante no se agregan funciones: se aplican las correcciones de
 
 **¿Quién lo hará?** Daniel
 
-**¿Cuándo se hará?** Cierre (Del 30/11/2026 al 03/12/2026), a más tardar el 03/12/2026
+**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 30/11/2026), a más tardar el 30/11/2026
 
 **Depende de:** TO-01, DI-10, DI-11
 
@@ -673,11 +655,11 @@ Del lunes 30 en adelante no se agregan funciones: se aplican las correcciones de
 
 ### TO-03 · Presentación final
 
-**¿Qué se hará?** Preparar y ensayar la presentación final de 7 a 10 minutos: problema, las tres estrategias, resultados de las mediciones y de la prueba con estudiantes, conclusiones y una demo en vivo de la app publicada.
+**¿Qué se hará?** Preparar y ensayar la presentación final de 7 a 10 minutos: problema, las tres estrategias, resultados de las mediciones, conclusiones y una demo en vivo de la app publicada.
 
 **¿Quién lo hará?** Todos
 
-**¿Cuándo se hará?** Cierre (Del 30/11/2026 al 03/12/2026), a más tardar el 03/12/2026
+**¿Cuándo se hará?** Sprint 3 (Del 23/11/2026 al 30/11/2026), a más tardar el 30/11/2026
 
 **Depende de:** DI-11
 
@@ -695,7 +677,7 @@ Del lunes 30 en adelante no se agregan funciones: se aplican las correcciones de
 | Diego | DI-01 a DI-11 (11) | Contratos, núcleo (empalmes, puntaje, cota), esqueleto, generar opciones, guardar avance, integración, README y página del reporte; revisa y aprueba PR |
 | Andrés | AN-01 a AN-09 (9) | Ficha, cuadrícula, listas de prioridad, edición manual, gráfica, página de análisis (con las tres estrategias) y diseño de la prueba con estudiantes |
 | Brayan | BR-01 a BR-07 (7) | Búsqueda exhaustiva, backtracking con poda, pruebas, mejoras de poda, estrategia voraz y mediciones |
-| Todos | TO-01 a TO-03 (3) | Limpieza, prueba con estudiantes y presentación final |
+| Todos | TO-01 y TO-03 (2) | Limpieza y presentación final |
 
 Daniel y Andrés tienen más tareas porque varias son pequeñas; las de Brayan son menos pero las más difíciles en lo conceptual.
 
@@ -705,8 +687,8 @@ Una issue por tarea en el tablero "Planificador", ligado al repo planificador-ho
 
 - **Título:** ID y nombre, por ejemplo BR-02 · Backtracking con poda.
 - **Cuerpo:** ¿Qué se hará?, la Definition of Done como casillas - [ ] y una línea "Depende de: #n".
-- **Assignee:** el responsable; TO-01, TO-02 y TO-03 se asignan a los cuatro.
-- **Sprint** (campo Iteration): Sprint 1 del 12 al 18 nov, Sprint 2 del 19 al 22 nov, Sprint 3 del 23 al 29 nov y Cierre del 30 nov al 3 dic.
+- **Assignee:** el responsable; TO-01 y TO-03 se asignan a los cuatro.
+- **Sprint** (campo Iteration): Sprint 1 del 12 al 18 nov, Sprint 2 del 19 al 22 nov y Sprint 3 del 23 al 30 nov.
 - **Fecha** (campo Date): la de "a más tardar".
 - **Etiquetas:** opcionales, por ejemplo una por parte del proyecto (núcleo, algoritmo, SIIAU, vista, interfaz).
 - **Rama y PR:** con el ID en el nombre (BR-02-backtracking) y "Closes #n" en el PR, para que la issue pase sola a Terminado.
