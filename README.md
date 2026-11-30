@@ -159,7 +159,7 @@ Responsabilidades por integrante:
 - **José Andrés Flores Parra:** Ficha de sección, cuadrícula, listas de prioridad, edición manual, gráficas, página de análisis y diseño de la prueba con estudiantes
 
 Metodología de trabajo:
-GitHub: cada tarea tuvo su issue, su rama con el ID de la tarea (por ejemplo `BR-02-backtracking`) y un Pull Request que Diego o Daniel revisaban y probaban antes de integrarlo a main. Nadie modificaba las carpetas de otro.
+GitHub: cada tarea tuvo su issue, su rama con el ID de la tarea (por ejemplo `BR-02-backtracking`) y un Pull Request que Diego revisaba y probaba antes de integrarlo a main. Nadie modificaba las carpetas de otro.
 
 GitHub Projects: las 40 tareas del backlog (`docs/backlog.md`) se cargaron en un tablero con su responsable, su fecha y su criterio de terminado.
 
