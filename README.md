@@ -171,19 +171,19 @@ Usamos Claude (Anthropic). Cada integrante cargó el mismo `CLAUDE.md` con el co
 Lo que generó la IA:
 
 - Contratos y guía del equipo (`docs/`): la redacción de los contratos de datos, de las reglas del horario, de la guía del equipo y del backlog, a partir de las decisiones que tomamos como equipo. — Claude
-- Datos de ejemplo (`ejemplos/`): los tres escenarios con su resultado esperado, verificados con una implementación de referencia. — Claude
-- Guardado del avance (`js/app/guardado.js`) e integración de la edición manual, copiar NRC y exportar imagen en la página principal. — Claude
-- Mejoras de interfaz del Sprint 3: pestañas por materia, fichas compactas, tema oscuro, scroll al arrastrar, lista de profesores, fichas fuera de turno y botones para agregar materias. — Claude
-- Diseño de la página de análisis con el estilo de VisuAlgoritmos y la medición que repite cada búsqueda hasta juntar 5 ms. — Claude
-- Página del reporte (`reporte.html`) y la primera versión de este README, a partir de nuestros reportes de los checkpoints y de las mediciones. — Claude
+- Datos de ejemplo (`ejemplos/`): los tres escenarios con su resultado esperado, verificados con una implementación de referencia. - Claude
+- Guardado del avance (`js/app/guardado.js`) e integración de la edición manual, copiar NRC y exportar imagen en la página principal. - Claude
+- Mejoras de interfaz del Sprint 3: pestañas por materia, fichas compactas, tema oscuro, scroll al arrastrar, lista de profesores, fichas fuera de turno y botones para agregar materias. - Claude
+- Diseño de la página de análisis con el estilo de VisuAlgoritmos y la medición que repite cada búsqueda hasta juntar 5 ms. - Claude
+- Página del reporte (`reporte.html`) y la primera versión de este README, a partir de nuestros reportes de los checkpoints y de las mediciones. - Claude
 
 Realizado por nuestra cuenta con IA solo como apoyo:
 
-- Definición del problema y de las reglas de puntaje: elegimos el problema y cómo calificar un horario (costo de 100 por lugar, minutos fuera de turno, huecos); la IA nos ayudó a escribirlo de forma precisa. — Claude
-- Algoritmos: la búsqueda exhaustiva, el backtracking con poda, sus mejoras y la estrategia voraz; la IA nos explicó las técnicas y nos ayudó a revisar el código. — Claude
-- Consulta a SIIAU y respaldo de la oferta: la IA nos ayudó a leer la página de SIIAU y convertirla al formato del contrato. — Claude
-- Módulos visuales (ficha, cuadrícula, listas y gráficas): la IA nos apoyó con CSS, SortableJS y Chart.js. — Claude
-- Corrección de errores: nos ayudó a encontrar y corregir los errores que aparecieron al integrar las partes y al probar con la oferta real. — Claude
+- Definición del problema y de las reglas de puntaje: elegimos el problema y cómo calificar un horario (costo de 100 por lugar, minutos fuera de turno, huecos), la IA nos ayudó a escribirlo de forma precisa.
+- Algoritmos: la búsqueda exhaustiva, el backtracking con poda, sus mejoras y la estrategia voraz; la IA nos explicó las técnicas y nos ayudó a revisar el código.
+- Consulta a SIIAU y respaldo de la oferta: la IA nos ayudó a leer la página de SIIAU y convertirla al formato del contrato.
+- Módulos visuales (ficha, cuadrícula, listas y gráficas): la IA nos apoyó con CSS, SortableJS y Chart.js.
+- Corrección de errores: nos ayudó a encontrar y corregir los errores que aparecieron al integrar las partes y al probar con la oferta real.
 
 Realizado por nosotros:
 
